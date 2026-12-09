@@ -13,6 +13,9 @@ rules: |-
   - A method takes at most 4 parameters, keyword arguments included.
   - A script that is an entry point builds one object: outside any method it calls methods on at most one constant.
 
+extra_rules: |-
+  This project also turns on these deterministic rules, counted with Prism:
+
 # Said once, before the guidelines the project asks about, each of which follows with its question, what a yes and a no
 # to it mean, and where there is one, how to put a yes right (`fixes`, below).
 guidelines: |-

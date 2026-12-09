@@ -17,9 +17,6 @@ module Sandi
     end
 
     def of(about) = @found[about] ||= sources.flat_map { |source| FINDERS.fetch(about).new(source).to_a }
-
-    private
-
     def sources = @sources ||= @paths.map { |path| Source.read(path, root: @root) }
   end
 end

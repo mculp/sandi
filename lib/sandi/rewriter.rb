@@ -23,8 +23,8 @@ module Sandi
 
     # The model is told the rules and the `guidelines` the project asks about. SANDI_AUTOCORRECT_URL sends the requests
     # somewhere else, such as the fake model the tests run.
-    def initialize(model = MODEL, guidelines: [], env: ENV)
-      @model, @instructions = model, Instructions.new(guidelines).to_s
+    def initialize(model = MODEL, rules: [], guidelines: [], env: ENV)
+      @model, @instructions = model, Instructions.new(guidelines, rules: rules).to_s
       @router = OpenRouter.new(env.fetch("SANDI_AUTOCORRECT_URL", URL), description, read_timeout: 300, env: env)
       @requests, @tokens_in, @tokens_out, @cost = 0, 0, 0, 0.0
     end

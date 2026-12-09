@@ -64,6 +64,21 @@ A PR doesn't have to touch the baseline, which keeps parallel PRs from conflicti
 `sandi --update`. `--autocorrect` runs first and combines with `--update`: sandi fixes what it can, then checks, or
 records, what is left.
 
+## Extra rules
+
+Besides the four rules above, sandi can count deterministic rules from Practical Object-Oriented Design in Ruby (POODR)
+with Prism—no API key needed. Turn them on by name in `.sandi.yml`:
+
+```yaml
+rules:
+  - HideInstanceVariables  # POODR ch 2: reading @ivar outside initialize or its own reader/predicate
+  - ArgumentOrder          # POODR ch 3: a method with more than one positional parameter (except []=)
+  - AvoidSuper             # POODR ch 6: calling super instead of letting the superclass send a hook message
+```
+
+They count in the same baseline and ratchet as the four rules, point to each rising offense by `file:line`, and work
+with `sandi --autocorrect`.
+
 ## Guidelines
 
 A guideline is one yes/no question about one place in the code, put to Jev and phrased so that yes is the finding. Turn

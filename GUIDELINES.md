@@ -206,12 +206,15 @@ leave private methods and outgoing queries alone. Jev needs the class under test
 
 ## Advice that is a rule after all
 
-Some of her advice can be counted, and belongs with the rules:
+Some of her advice can be counted exactly with Prism, so sandi ships them as opt-in rules under `rules:` in
+`.sandi.yml` rather than Jev questions:
 
-- **Hide instance variables** (POODR, chapter 2): an instance variable read outside its accessor or `initialize`.
-  Prism can find these.
-- **Remove argument-order dependencies** (POODR, chapter 3): positional parameters where keyword arguments would
-  name each argument. Prism can count them.
+- **HideInstanceVariables** (POODR, chapter 2): an instance variable read outside `initialize` or its own reader or
+  predicate (`def foo`, `def foo?`, `define_method(:foo)`).
+- **ArgumentOrder** (POODR, chapter 3): a method taking more than one positional parameter (excluding `[]=`), where
+  keyword arguments would remove argument-order dependencies.
+- **AvoidSuper** (POODR, chapter 6): a call to `super`, where a hook message from the superclass would decouple the
+  subclass from the superclass's algorithm.
 
 ## What to build next
 

@@ -13,6 +13,7 @@ require_relative "offenses"
 require_relative "places"
 require_relative "ratchet"
 require_relative "rubocop"
+require_relative "rules"
 require_relative "settings"
 
 module Sandi
@@ -58,7 +59,8 @@ module Sandi
     # answers the guidelines.
     def counters(judge)
       offenses = Offenses.new(Rubocop.new(@root).report)
-      [offenses, EntryPoints.new(offenses.paths, root: @root), *guidelines(offenses.paths, judge)]
+      places = Places.new(offenses.paths, root: @root)
+      [offenses, EntryPoints.new(offenses.paths, root: @root), *rules(places), *guidelines(places, judge)]
     end
 
     def ratchet = Ratchet.new(counters(judge(prune: update?)), baseline, @out)
@@ -75,18 +77,24 @@ module Sandi
     end
 
     def rewriters(how)
-      all = how.models.map { |model| Rewriter.new(model, guidelines: settings.guidelines) }
+      all = how.models.map { |model| Rewriter.new(model, rules: settings.rules, guidelines: settings.guidelines) }
       raise Error, "autocorrect asks #{all.first.description}, and #{all.first.unready}" unless all.first.ready?
       all
     end
 
     def settings = @settings ||= Settings.new(File.join(@root, SETTINGS))
 
+    def rules(places)
+      chosen = settings.rules
+      return [] if chosen.empty?
+      [Rules.new(chosen, places, baseline: baseline.tally(Rules::NAME))]
+    end
+
     # The guidelines .sandi.yml turns on, if any, asked of the comments or methods in the files RuboCop inspected.
-    def guidelines(paths, judge)
+    def guidelines(places, judge)
       chosen = settings.guidelines
       return [] if chosen.empty?
-      [Guidelines.new(chosen, Places.new(paths, root: @root), judge, baseline: baseline.tally(Guidelines::NAME))]
+      [Guidelines.new(chosen, places, judge, baseline: baseline.tally(Guidelines::NAME))]
     end
 
     # Jev's answers are kept in a record that drops the ones the tree no longer uses only when `prune` says to.
