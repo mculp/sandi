@@ -100,11 +100,19 @@ guidelines:
   - HiddenStructure    # a method that reads an array or hash by an unnamed position or key
   - OneJob             # a method that does more than one distinct job
   - ConceptName        # a method named for how it works rather than the concept it represents
+  - FeatureEnvy        # a method using another object's data and methods far more than its own
+  - CommandQueryMix    # a method that both mutates state / has side effects and returns a query value
   - OneResponsibility  # a class whose description would take "and" or "or"
   - EmbeddedType       # a class whose methods branch on a kind/type attribute
   - PrimitiveConcept   # a class passing around a string or number with behavior of its own
+  - ExplicitInterface  # a class leaving internal helper methods public instead of marking them private
+  - DataClump          # a class whose methods repeatedly take or pass the same group of parameters
   - SharingSubclass    # a subclass inheriting only to reuse its superclass's code
+  - LiskovViolation    # a subclass breaking its superclass's contract or refusing an inherited message
+  - CohesiveRole       # a role module that is a grab-bag of unrelated helper methods
+  - ModuleCoupling     # a role module relying on the including class's ivars or internal details
   - TestsHow           # a test checking private methods or outgoing queries instead of results and commands
+  - MocksSubject       # a test stubbing or mocking methods on the object under test itself
 ```
 
 ### Places
@@ -121,16 +129,21 @@ Each guideline reads some kinds of place, and is asked about every place of thos
   A directive between a comment and the code under it doesn't separate them.
 - **A comment after code on its line**, as in `retries = 3 # three tries`, for StaleComment alone. It is sent with the
   method it is inside, or else the smallest statement that holds its line, which for that example is the line itself.
-- **A method**, for the nine method guidelines: every `def` and every `define_method` call given a block, wherever it is
-  defined, whether in a class or module, in `class << self`, in a block or at the top of a script. It is sent as its own
-  source, from the start of the `def` or the call to its closing `end` or brace, as though it began its line, so nothing
-  else on its line goes with it.
-- **A class**, for OneResponsibility, EmbeddedType and PrimitiveConcept: every `class` definition, sent de-indented up
-  to 100 lines. `class << self` is read as part of its enclosing class rather than separately.
-- **A subclass**, for SharingSubclass: every `class` with a superclass defined in the project's inspected files, sent
-  together with that superclass's source.
-- **A test**, for TestsHow: every Minitest `def test_*` method and every RSpec or Minitest::Spec `it`/`specify` block in
-  a test or spec file whose class under test is defined in the project's inspected files, sent together with that class.
+- **A method**, for the eleven method guidelines: every `def` and every `define_method` call given a block, wherever it
+  is defined, whether in a class or module, in `class << self`, in a block or at the top of a script. It is sent as its
+  own source, from the start of the `def` or the call to its closing `end` or brace, as though it began its line, so
+  nothing else on its line goes with it.
+- **A class**, for OneResponsibility, EmbeddedType, PrimitiveConcept, ExplicitInterface and DataClump: every `class`
+  definition, sent de-indented up to 100 lines. `class << self` is read as part of its enclosing class rather than
+  separately.
+- **A subclass**, for SharingSubclass and LiskovViolation: every `class` with a superclass defined in the project's
+  inspected files, sent together with that superclass's source.
+- **A role module**, for CohesiveRole and ModuleCoupling: every `module` that directly defines behavior (methods,
+  accessors, mixins or singleton methods), sent de-indented up to 100 lines. Pure namespace wrappers that only group
+  classes, modules or constants are skipped.
+- **A test**, for TestsHow and MocksSubject: every Minitest `def test_*` method and every RSpec or Minitest::Spec
+  `it`/`specify` block in a test or spec file whose class under test is defined in the project's inspected files, sent
+  together with that class.
 
 Jev judges worse as what it reads grows, so what it is sent is one definition or statement, never the whole file, and
 stops at 100 lines: the first 100, or for a comment further into something longer, the 100 around it. Sandi's rules
@@ -158,6 +171,8 @@ sandi's own choice, not hers, and it leaves these out:
   only those. Autocorrect's check that every method is still defined counts the same ones.
 - **A subclass whose superclass is external** (such as `StandardError` or `Minitest::Test`), since Jev cannot see the
   superclass's code to judge specialization versus code sharing.
+- **A pure namespace module** (such as `module MyApp; class Foo; end; end`), since it only groups constants rather than
+  defining a role to be mixed in.
 - **A test whose class under test is not defined in the project's inspected files**, since Jev needs the class under
   test to tell public messages from private helpers.
 

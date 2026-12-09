@@ -12,8 +12,9 @@
 #   {"method": "the method, from `def` to `end`, as though it began its line"}
 #
 # A guideline `about: class` is asked about each class as {"class": "..."}, one `about: subclass` is asked about each
-# subclass whose superclass is defined in the project as {"class": "...", "superclass": "..."}, and one `about: test`
-# is asked about each Minitest or RSpec test whose subject class is in the project as {"test": "...", "code": "..."}.
+# subclass whose superclass is defined in the project as {"class": "...", "superclass": "..."}, one `about: module` is
+# asked about each role module as {"module": "..."}, and one `about: test` is asked about each Minitest or RSpec test
+# whose subject class is in the project as {"test": "...", "code": "..."}.
 #
 # Jev answers with a noul, the probability that the answer is yes. A yes counts against the file the place is in. A
 # project turns guidelines on by name in its .sandi.yml.
@@ -21,7 +22,7 @@
 # Each question is phrased so that yes is the finding, and its criteria say where yes ends. Changing a question's
 # words changes every answer's key, so the next run asks Jev again. The comment questions were calibrated against
 # Jev on labeled examples, as GUIDELINES.md describes, so calibrate again before changing their words. The method,
-# class, subclass and test questions haven't been calibrated yet.
+# class, subclass, module and test questions haven't been calibrated yet.
 
 # Practical Object-Oriented Design in Ruby, chapter 2: when a bit of code inside a method needs a comment, extract it
 # into a method named for what the comment says, and the name can't drift from the code the way the comment can. So
@@ -263,3 +264,112 @@ TestsHow:
       The test invokes a public incoming message and asserts its return value or observable state change, or sets an
       expectation on an outgoing command message with side effects (such as sending an email, writing a file or
       posting an HTTP request) to a collaborator.
+
+# Practical Object-Oriented Design in Ruby, chapter 7: a mixin module should represent one cohesive role (like
+# Schedulable), not a grab-bag of unrelated utility helpers.
+CohesiveRole:
+  about: module
+  instructions: Is `module` a grab-bag of unrelated helper methods rather than one cohesive role?
+  criteria:
+    "true": >-
+      The module mixes unrelated utilities, formatting helpers or miscellaneous convenience methods that do not belong
+      to a single shared role or behavior, so classes include it just to reuse scattered helpers.
+    "false": >-
+      Every method in the module collaborates toward one cohesive role or capability (such as scheduling, serialization
+      or shared test setup for one topic).
+
+# Practical Object-Oriented Design in Ruby, chapter 7: a role module should communicate with its including class
+# through a narrow message contract, never by reaching into the includer's instance variables or private internals.
+ModuleCoupling:
+  about: module
+  instructions: Does `module` rely on the including class's instance variables or internal details instead of communicating through a narrow message contract?
+  criteria:
+    "true": >-
+      The module reads or mutates instance variables expected to be initialized by the including class (other than its
+      own lazy memoized helper) or assumes concrete internal methods of a specific class, tightly coupling the role to
+      how includers are implemented.
+    "false": >-
+      The module interacts with its includer only through a small set of documented or defaulted messages (such as
+      `lead_days`), keeping the role independent of any includer's internal state.
+
+# "Get a Whiff of This" (RailsConf 2016) and POODR, chapter 4: a method that spends its body pulling data out of
+# another object belongs on that object instead.
+FeatureEnvy:
+  about: method
+  instructions: Does `method` use another object's data and methods far more than its own, so that it belongs on that other object?
+  criteria:
+    "true": >-
+      The method repeatedly queries attributes or methods of a single collaborator or argument to compute a result
+      about that object (such as `order.subtotal + order.tax - order.discount`) without meaningfully using self's own
+      state, so moving the method to that collaborator would simplify both objects.
+    "false": >-
+      The method coordinates between self and one or more collaborators, formats or adapts an object for a boundary
+      (such as serialization or display), or is a thin delegation or wrapper around a collaborator.
+
+# POODR, chapters 4 and 9, and "The Magic Tricks of Testing" (RailsConf 2013): separate commands (which change state
+# or cause side effects) from queries (which return a value without changing state).
+CommandQueryMix:
+  about: method
+  instructions: Does `method` both perform a side effect or mutate state and compute and return a query value callers depend on?
+  criteria:
+    "true": >-
+      The method both changes object or external state (mutating instance variables, writing files, updating records or
+      sending commands) and also computes and returns a domain value as a query, so callers cannot ask for the value
+      without triggering the side effect.
+    "false": >-
+      The method is a pure query, a pure command (returning nil, self or a status/success flag), lazy memoization
+      (`@x ||= ...`), or a standard Ruby mutator whose convention is to return the removed/updated item (such as `pop`).
+
+# Practical Object-Oriented Design in Ruby, chapter 4: mark internal helper methods private so callers can tell which
+# messages form the class's stable public interface.
+ExplicitInterface:
+  about: class
+  instructions: Does `class` leave internal helper methods public instead of marking them `private`?
+  criteria:
+    "true": >-
+      The class defines small internal helper, calculation, parsing or formatting methods that exist only to support its
+      main public methods, yet leaves them public without a `private` section separating public API from internals.
+    "false": >-
+      Internal helper methods are placed under `private`, or every public method in the class is genuinely part of its
+      intended public interface (such as a small value object, Struct/Data wrapper, test case or DSL).
+
+# "Get a Whiff of This" (RailsConf 2016) and POODR, chapters 2–3: repeated parameter groups across methods signal a
+# missing domain object.
+DataClump:
+  about: class
+  instructions: Do multiple methods in `class` repeatedly take or pass the same group of parameters together, signaling a missing object?
+  criteria:
+    "true": >-
+      Two or more methods in the class repeatedly accept or pass around the same cluster of domain values together
+      (such as `start_date, end_date` or `rim, tire` or `lat, lng`) that belong together as one named object.
+    "false": >-
+      Methods take distinct parameters, pass a single standard context argument (such as `node` or `source`), or share
+      only one common parameter rather than a recurring multi-value clump.
+
+# Practical Object-Oriented Design in Ruby, chapters 6 and 7: adhere to the Liskov Substitution Principle so every
+# subclass honors its superclass's contract.
+LiskovViolation:
+  about: subclass
+  instructions: Does `class` break `superclass`'s contract by refusing an inherited message, changing signatures incompatibly, or requiring callers to treat it differently?
+  criteria:
+    "true": >-
+      The subclass overrides a superclass method to raise `NotImplementedError` or an unexpected error, silently no-ops
+      a promised behavior, narrows accepted arguments or changes the return contract in a way that breaks callers
+      expecting a `superclass`.
+    "false": >-
+      The subclass can stand in anywhere `superclass` is expected, honoring inherited method signatures, return
+      contracts and semantics while specializing behavior.
+
+# Practical Object-Oriented Design in Ruby, chapter 9, and "The Magic Tricks of Testing" (RailsConf 2013): test doubles
+# belong on collaborators at the boundary, never on the object under test itself.
+MocksSubject:
+  about: test
+  instructions: Does `test` stub or mock methods on `code` (the object under test itself) rather than on collaborators at its boundary?
+  criteria:
+    "true": >-
+      The test stubs or mocks methods directly on an instance of `code` (such as `allow(subject).to receive(...)`,
+      `expect(gear).to receive(...)`, or `gear.stub(...)`), replacing part of the object under test so the test verifies
+      an artificial hybrid instead of the real object.
+    "false": >-
+      The test uses real instances of `code` and stubs or mocks only external collaborators, clocks, I/O boundaries or
+      injected doubles passed into `code`.

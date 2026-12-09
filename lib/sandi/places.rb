@@ -3,6 +3,7 @@
 require_relative "classes"
 require_relative "comments"
 require_relative "methods"
+require_relative "modules"
 require_relative "source"
 require_relative "subclasses"
 require_relative "tests"
@@ -10,7 +11,7 @@ require_relative "trailing_comments"
 
 module Sandi
   # The places in the files RuboCop inspected that a guideline can be asked about, by the kind of place it reads:
-  # comments, trailing comments, methods, classes, subclasses or tests. Files are parsed once, only when asked.
+  # comments, trailing comments, methods, classes, subclasses, modules or tests. Files are parsed once, only when asked.
   class Places
     FINDERS = {
       "comment" => Comments,
@@ -18,6 +19,7 @@ module Sandi
       "method" => Methods,
       "class" => Classes,
       "subclass" => Subclasses,
+      "module" => Modules,
       "test" => Tests
     }.freeze
 

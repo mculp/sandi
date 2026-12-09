@@ -36,13 +36,13 @@ Jev is built for fast, narrow judgments, the kind a reader makes in a second wit
 ## The guidelines sandi has
 
 Each guideline in `config/guidelines.yml` says what kinds of place it reads with `about:`: `comment` by default,
-`trailing comment`, `method`, `class`, `subclass` or `test`, or a list of them. It is asked only about places of those
-kinds. Every question about one place goes to Jev in one request, and places that read the same, such as one method in
-two files, share it.
+`trailing comment`, `method`, `class`, `subclass`, `module` or `test`, or a list of them. It is asked only about places
+of those kinds. Every question about one place goes to Jev in one request, and places that read the same, such as one
+method in two files, share it.
 
 WhatComment and StaleComment are calibrated against Jev, as [Calibration](#calibration) describes. The method, class,
-subclass and test guidelines aren't yet: they were written when no OpenRouter key was available to ask Jev about
-examples, so treat their counts as a draft until they are.
+subclass, module and test guidelines aren't yet: they were written when no OpenRouter key was available to ask Jev
+about examples, so treat their counts as a draft until they are.
 
 ### Comments
 
@@ -115,6 +115,16 @@ Five lines can still hold two jobs.
 99 Bottles of OOP names a thing one level of abstraction above what it is now, such as `container` rather than
 `bottle`. A name's meaning is all judgment.
 
+**FeatureEnvy**: *Does the method use another object's data and methods far more than its own, so that it belongs on
+that other object?*
+"Get a Whiff of This" (RailsConf 2016) and POODR, chapter 4: a method that repeatedly queries a single collaborator to
+compute a result about it belongs on that collaborator instead.
+
+**CommandQueryMix**: *Does the method both perform a side effect or mutate state and compute and return a query value
+callers depend on?*
+POODR, chapters 4 and 9, and "The Magic Tricks of Testing" (RailsConf 2013): separate commands (which change state)
+from queries (which answer a question without side effects).
+
 ### Classes
 
 They read each `class` definition, sent de-indented up to 100 lines. The state is `{"class": ...}`.
@@ -134,6 +144,14 @@ its own?*
 99 Bottles of OOP, where the integer bottle number becomes an object once its behavior is spread across conditionals.
 That's primitive obsession, a code smell.
 
+**ExplicitInterface**: *Does the class leave internal helper methods public instead of marking them `private`?*
+POODR, chapter 4: be explicit about public interfaces so callers can tell stable public messages from internal helpers.
+
+**DataClump**: *Do multiple methods in the class repeatedly take or pass the same group of parameters together,
+signaling a missing object?*
+"Get a Whiff of This" (RailsConf 2016) and POODR, chapters 2–3: clusters like `(start_date, end_date)` or `(rim, tire)`
+passing through multiple methods want to become a named object.
+
 ### Subclasses
 
 They read each `class` with a superclass defined in the project's inspected files, sent with that superclass's source.
@@ -143,6 +161,22 @@ The state is `{"class": ..., "superclass": ...}`.
 it?*
 "Nothing is Something" and POODR, chapter 6: inheritance is for specialization, and composition is for sharing
 behavior.
+
+**LiskovViolation**: *Does the class break its superclass's contract by refusing an inherited message, changing
+signatures incompatibly, or requiring callers to treat it differently?*
+POODR, chapters 6 and 7: adhere to the Liskov Substitution Principle so every subclass can stand in for its superclass.
+
+### Modules
+
+They read each role `module` (one that directly defines behavior, skipping pure namespace wrappers), sent de-indented
+up to 100 lines. The state is `{"module": ...}`.
+
+**CohesiveRole**: *Is the module a grab-bag of unrelated helper methods rather than one cohesive role?*
+POODR, chapter 7: modules share one clear role (such as `Schedulable`), not scattered utility functions.
+
+**ModuleCoupling**: *Does the module rely on the including class's instance variables or internal details instead of
+communicating through a narrow message contract?*
+POODR, chapter 7: a role module should depend only on a small, documented message contract from its includer.
 
 ### Tests
 
@@ -154,6 +188,11 @@ file whose class under test is defined in the project's inspected files, sent wi
 than what it returns or the commands it sends?*
 POODR, chapter 9: test an incoming message by its result or its public side effects, expect an outgoing command, and
 leave private methods and outgoing queries alone.
+
+**MocksSubject**: *Does the test stub or mock methods on the object under test itself rather than on collaborators at
+its boundary?*
+POODR, chapter 9, and "The Magic Tricks of Testing" (RailsConf 2013): inject doubles for collaborators, never stub
+methods on the subject under test.
 
 ## Calibration
 
@@ -230,6 +269,6 @@ Some of her advice can be counted exactly with Prism, so sandi ships them as opt
 
 ## What to build next
 
-1. Calibrate the nine method guidelines, three class guidelines, SharingSubclass and TestsHow against Jev on labeled
-   examples and real codebases once an OpenRouter key is available, and turn calibrated ones on for sandi.
+1. Calibrate the method, class, subclass, module and test guidelines against Jev on labeled examples and real codebases
+   once an OpenRouter key is available, and turn calibrated ones on for sandi.
 2. Add any further rules from POODR and 99 Bottles that Prism can count cleanly without false positives.
