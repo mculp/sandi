@@ -20,6 +20,8 @@ module Sandi
     DEFINITIONS = %i[class_node module_node singleton_class_node def_node].freeze
     DIRECTIVE = /\A#(!|\s*rubocop:)/
 
+    def self.in(sources) = sources.flat_map { |source| new(source).to_a }
+
     def initialize(source)
       @source = source
     end

@@ -11,13 +11,17 @@
 #
 #   {"method": "the method, from `def` to `end`, as though it began its line"}
 #
+# A guideline `about: class` is asked about each class as {"class": "..."}, one `about: subclass` is asked about each
+# subclass whose superclass is defined in the project as {"class": "...", "superclass": "..."}, and one `about: test`
+# is asked about each Minitest or RSpec test whose subject class is in the project as {"test": "...", "code": "..."}.
+#
 # Jev answers with a noul, the probability that the answer is yes. A yes counts against the file the place is in. A
 # project turns guidelines on by name in its .sandi.yml.
 #
 # Each question is phrased so that yes is the finding, and its criteria say where yes ends. Changing a question's
 # words changes every answer's key, so the next run asks Jev again. The comment questions were calibrated against
-# Jev on labeled examples, as GUIDELINES.md describes, so calibrate again before changing their words. The method
-# questions haven't been calibrated yet.
+# Jev on labeled examples, as GUIDELINES.md describes, so calibrate again before changing their words. The method,
+# class, subclass and test questions haven't been calibrated yet.
 
 # Practical Object-Oriented Design in Ruby, chapter 2: when a bit of code inside a method needs a comment, extract it
 # into a method named for what the comment says, and the name can't drift from the code the way the comment can. So
@@ -146,3 +150,116 @@ NullCheck:
       The nil comes from outside the program, such as an unset environment variable, a missing file, key or argument,
       or user input, and is checked where it arrives; or nil means the end of a search, a loop or a recursion; or
       `||=` memoizes a value.
+
+# Practical Object-Oriented Design in Ruby, chapter 2: hide data structures behind named objects or Structs so methods
+# do not depend on positional array indexes or unnamed record slots.
+HiddenStructure:
+  about: method
+  instructions: Does `method` read an array or hash by a position or key whose meaning has no name?
+  criteria:
+    "true": >-
+      The method reaches into a raw array or nested structure by positional index (such as `cell[0]` or `row[1]`) or
+      unpacks fixed positions whose domain meaning is only implied by order, so it depends on the shape of the data
+      rather than a named object or Struct.
+    "false": >-
+      The index or key is a natural sequence or lookup operation—such as `ARGV.first`, `lines.last`, reading a named
+      configuration or JSON key at a boundary, or iterating over elements uniformly—rather than knowing what each slot
+      of a record holds.
+
+# Practical Object-Oriented Design in Ruby, chapter 2, and "All the Little Things" (RailsConf 2014): methods, like
+# classes, should have one responsibility, and even five lines can mix two jobs.
+OneJob:
+  about: method
+  instructions: Does `method` do more than one distinct job?
+  criteria:
+    "true": >-
+      The method combines two or more separate responsibilities—such as iterating over a collection and also performing
+      a calculation, formatting or side effect on each item, or mixing high-level orchestration with low-level
+      details—so that splitting it into smaller methods would give each job a clear name.
+    "false": >-
+      Every line in the method works toward a single responsibility at one level of abstraction, even if it takes
+      several steps or transforms a value through a pipeline.
+
+# 99 Bottles of OOP: name concepts one level of abstraction higher than their current concrete implementation.
+ConceptName:
+  about: method
+  instructions: Does `method`'s name say how it works or what concrete case it handles, rather than what it means?
+  criteria:
+    "true": >-
+      The method's name exposes implementation mechanics, data types or one concrete special case (such as
+      `bottle_count_string` or `check_if_zero_and_return_no_more`) instead of naming the domain concept one level of
+      abstraction higher (such as `container` or `quantity`).
+    "false": >-
+      The method's name states what it means or asks for in the domain, or follows a standard Ruby or framework
+      convention (such as `initialize`, `to_s`, `to_h`, `call`, `each`, or a predicate like `empty?`).
+
+# Practical Object-Oriented Design in Ruby, chapter 2: describe the class in one sentence; "and" or "or" signals more
+# than one responsibility.
+OneResponsibility:
+  about: class
+  instructions: Does `class` do more than one job, so that describing it in one sentence would take "and" or "or"?
+  criteria:
+    "true": >-
+      The class mixes unrelated responsibilities or separate domain concepts (for example, computing domain logic
+      alongside formatting, persistence or network I/O, or owning two distinct domain objects' jobs), so describing
+      what it does requires joining separate jobs with "and" or "or".
+    "false": >-
+      All of the class's methods serve one cohesive responsibility, even if it has several small helper methods,
+      accessors or private methods supporting that single job.
+
+# Practical Object-Oriented Design in Ruby, chapter 6: branching on an attribute that identifies what kind of thing an
+# object is signals a subclass or role waiting to be extracted.
+EmbeddedType:
+  about: class
+  instructions: Do `class`'s methods branch on an attribute that says what kind of thing the object is?
+  criteria:
+    "true": >-
+      The class stores a type, style, kind or category attribute (such as `@style == :road` or `case kind`) and
+      branches on it in one or more methods to vary behavior, where subclasses or separate role objects could each
+      implement that behavior directly.
+    "false": >-
+      Conditionals in the class check ordinary runtime state, values or boundary input (such as whether a collection is
+      empty, a count rose, or a CLI flag was passed) rather than an embedded subtype of the object itself.
+
+# 99 Bottles of OOP: primitive obsession—passing around a string or number that carries domain behavior across
+# conditionals instead of promoting it to an object.
+PrimitiveConcept:
+  about: class
+  instructions: Does `class` pass around a string or number that stands for a domain concept with behavior of its own?
+  criteria:
+    "true": >-
+      Multiple methods in the class branch on, parse, format or inspect the same raw string, integer or symbol (such as
+      checking `number == 0`, `number == 1` and `number == 6` across methods for bottle behavior) where a dedicated
+      domain object would own that behavior.
+    "false": >-
+      Primitives are used for simple arithmetic, counts, names, keys or formatting in one place without repeated
+      conditional logic scattered across the class.
+
+# "Nothing is Something" (RailsConf 2015) and POODR, chapter 6: inheritance is for specialization, and composition is
+# for sharing behavior.
+SharingSubclass:
+  about: subclass
+  instructions: Is `class` a subclass only to reuse `superclass`'s code, rather than a more specific kind of it?
+  criteria:
+    "true": >-
+      The subclass inherits from `superclass` mainly to borrow helper methods or shared plumbing, overrides or ignores
+      parts of `superclass`'s interface that do not apply to it, or is not a genuine specialization (an "is-a" kind)
+      of `superclass`, so composition or a module would fit better.
+    "false": >-
+      The subclass is a true specialization of `superclass` that honors `superclass`'s contract and narrows or extends
+      its behavior for a more specific kind of the same concept.
+
+# Practical Object-Oriented Design in Ruby, chapter 9: test incoming messages by their result or observable side
+# effects, expect outgoing commands, and leave private methods and outgoing queries alone.
+TestsHow:
+  about: test
+  instructions: Does `test` check how `code` does its work, such as a private method or an outgoing query, rather than what it returns or the commands it sends?
+  criteria:
+    "true": >-
+      The test calls a private method (for example with `send` or `__send__`), inspects internal instance variables
+      (`instance_variable_get`), asserts that an outgoing query message with no side effects was sent, or mocks
+      internal helper methods of `code` itself, coupling the test to implementation details.
+    "false": >-
+      The test invokes a public incoming message and asserts its return value or observable state change, or sets an
+      expectation on an outgoing command message with side effects (such as sending an email, writing a file or
+      posting an HTTP request) to a collaborator.

@@ -34,6 +34,12 @@ module Sandi
     # past where the node's own location ends.
     def span(node) = node.location.start_line..[node.location.end_line, *heredoc_ends(node)].max
 
+    # A node's own source, de-indented as though it began its line, up to a class's worth of lines.
+    def snippet(node)
+      indent = node.location.start_line_slice[/\A\s*/]
+      node.location.slice.lines.first(LINES).map { |line| line.delete_prefix(indent) }.join
+    end
+
     private
 
     def walk(node) = [node, *node.compact_child_nodes.flat_map { |child| walk(child) }]

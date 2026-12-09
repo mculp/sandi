@@ -15,6 +15,8 @@ module Sandi
       def first_line = code[/.*/].strip
     end
 
+    def self.in(sources) = sources.flat_map { |source| new(source).to_a }
+
     def initialize(source)
       @source = source
     end
@@ -23,13 +25,6 @@ module Sandi
 
     private
 
-    def place(node) = Method.new(@source.file, node.location.start_line, node.location.start_column, code(node))
-
-    # The def from its `def` to its `end`, as though it began its line: what shares a line with it is left out, and the
-    # lines under it lose the indent of the line it starts on. A def longer than a class's worth of lines stops there.
-    def code(node)
-      indent = node.location.start_line_slice[/\A\s*/]
-      node.location.slice.lines.first(Source::LINES).map { |line| line.delete_prefix(indent) }.join
-    end
+    def place(node) = Method.new(@source.file, node.location.start_line, node.location.start_column, @source.snippet(node))
   end
 end
