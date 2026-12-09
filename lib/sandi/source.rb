@@ -18,6 +18,7 @@ module Sandi
       @file, @parse = file, parse
     end
 
+    def root = @parse.value
     def comments = @parse.comments
     def magic_comments = @parse.magic_comments
     def nodes = @nodes ||= walk(@parse.value)

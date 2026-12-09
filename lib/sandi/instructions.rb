@@ -10,11 +10,18 @@ module Sandi
     WORDS = YAML.safe_load_file(File.expand_path("../../config/autocorrect.yml", __dir__))
     ANSWERS = {"true" => "Yes", "false" => "No"}.freeze
 
-    def initialize(guidelines) = @chosen = guidelines
+    def initialize(guidelines, rules: [])
+      @chosen, @rules = guidelines, rules
+    end
 
-    def to_s = [WORDS.fetch("rules"), *guidelines, WORDS.fetch("how")].join("\n\n")
+    def to_s = [WORDS.fetch("rules"), *extra_rules, *guidelines, WORDS.fetch("how")].join("\n\n")
 
     private
+
+    def extra_rules
+      return [] if @rules.empty?
+      [WORDS.fetch("extra_rules"), @rules.map { |rule| "- #{rule.name}: #{rule.guidance}" }.join("\n")]
+    end
 
     # The section on guidelines, or nothing when the project asks about none.
     def guidelines
