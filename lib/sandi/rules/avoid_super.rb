@@ -15,6 +15,7 @@ module Sandi
           "its algorithm."
       end
 
+      def self.findings_in(sources) = sources.flat_map { |source| findings(source) }
       def self.findings(source) = new(source).findings
 
       def initialize(source) = @source = source

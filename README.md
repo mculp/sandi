@@ -73,7 +73,10 @@ with Prism—no API key needed. Turn them on by name in `.sandi.yml`:
 rules:
   - HideInstanceVariables  # POODR ch 2: reading @ivar outside initialize or its own reader/predicate
   - ArgumentOrder          # POODR ch 3: a method with more than one positional parameter (except []=)
+  - ExplicitDefaults       # POODR ch 3: hash[:key] || default instead of fetch or keyword defaults
   - AvoidSuper             # POODR ch 6: calling super instead of letting the superclass send a hook message
+  - ShallowHierarchy       # POODR ch 6–7: project inheritance deeper than one superclass level
+  - NoPrivateTestCalls     # POODR ch 9: send/__send__/instance_variable_get/set in test or spec files
 ```
 
 They count in the same baseline and ratchet as the four rules, point to each rising offense by `file:line`, and work

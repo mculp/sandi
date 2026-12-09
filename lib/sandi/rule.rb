@@ -3,7 +3,10 @@
 require_relative "errors"
 require_relative "rules/argument_order"
 require_relative "rules/avoid_super"
+require_relative "rules/explicit_defaults"
 require_relative "rules/hide_instance_variables"
+require_relative "rules/no_private_test_calls"
+require_relative "rules/shallow_hierarchy"
 
 module Sandi
   # An opt-in deterministic rule from Sandi Metz's books that Prism can count exactly, without RuboCop or an API key.
@@ -17,7 +20,10 @@ module Sandi
     CATALOG = [
       RulesCatalog::HideInstanceVariables,
       RulesCatalog::ArgumentOrder,
-      RulesCatalog::AvoidSuper
+      RulesCatalog::ExplicitDefaults,
+      RulesCatalog::AvoidSuper,
+      RulesCatalog::ShallowHierarchy,
+      RulesCatalog::NoPrivateTestCalls
     ].freeze
 
     def self.all = @all ||= CATALOG.map { |checker| new(checker) }
@@ -31,6 +37,6 @@ module Sandi
 
     def name = @checker.rule_name
     def guidance = @checker.guidance
-    def findings(source) = @checker.findings(source)
+    def findings_in(sources) = @checker.findings_in(sources)
   end
 end

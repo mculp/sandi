@@ -23,8 +23,7 @@ module Sandi
 
     private
 
-    def findings = @findings ||= @places.sources.flat_map { |source| findings_in(source) }
-    def findings_in(source) = @rules.flat_map { |rule| rule.findings(source) }
+    def findings = @findings ||= @rules.flat_map { |rule| rule.findings_in(@places.sources) }
     def counts = "#{NAME}: #{tally.summary(@places.sources.size)}"
 
     def pointers
