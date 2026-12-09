@@ -1,22 +1,31 @@
 # frozen_string_literal: true
 
+require_relative "classes"
 require_relative "comments"
 require_relative "methods"
 require_relative "source"
+require_relative "subclasses"
+require_relative "tests"
 require_relative "trailing_comments"
 
 module Sandi
-  # The places in the files RuboCop inspected that a guideline can be asked about, by the kind of place it reads: each
-  # comment written for a reader, each comment after code on its line, or each method. The files are read for a kind of
-  # place only when a guideline asks, and each is parsed once, however many kinds of place ask.
+  # The places in the files RuboCop inspected that a guideline can be asked about, by the kind of place it reads:
+  # comments, trailing comments, methods, classes, subclasses or tests. Files are parsed once, only when asked.
   class Places
-    FINDERS = {"comment" => Comments, "trailing comment" => TrailingComments, "method" => Methods}.freeze
+    FINDERS = {
+      "comment" => Comments,
+      "trailing comment" => TrailingComments,
+      "method" => Methods,
+      "class" => Classes,
+      "subclass" => Subclasses,
+      "test" => Tests
+    }.freeze
 
     def initialize(paths, root:)
       @paths, @root, @found = paths, root, {}
     end
 
-    def of(about) = @found[about] ||= sources.flat_map { |source| FINDERS.fetch(about).new(source).to_a }
+    def of(about) = @found[about] ||= FINDERS.fetch(about).in(sources)
     def sources = @sources ||= @paths.map { |path| Source.read(path, root: @root) }
   end
 end

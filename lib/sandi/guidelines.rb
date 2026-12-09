@@ -38,7 +38,8 @@ module Sandi
     def yeses = @yeses ||= @judge.nouls(judgments).select { |_judgment, noul| noul >= YES }
 
     # Which guidelines were asked of which kind of place, as in "WhatComment, StaleComment asked of comments".
-    def asked_of = by_kind.map { |about, pairs| "#{names(pairs.map(&:last))} asked of #{about}s" }
+    def asked_of = by_kind.map { |about, pairs| "#{names(pairs.map(&:last))} asked of #{plural(about)}" }
+    def plural(about) = about.end_with?("s") ? "#{about}es" : "#{about}s"
     def by_kind = @guidelines.flat_map { |guideline| kinds_of(guideline) }.group_by(&:first)
     def kinds_of(guideline) = guideline.abouts.map { |about| [about, guideline] }
     def names(guidelines) = guidelines.map(&:name).join(", ")

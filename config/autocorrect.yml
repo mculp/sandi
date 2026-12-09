@@ -19,12 +19,13 @@ extra_rules: |-
 # Said once, before the guidelines the project asks about, each of which follows with its question, what a yes and a no
 # to it mean, and where there is one, how to put a yes right (`fixes`, below).
 guidelines: |-
-  The guidelines are questions that a judgment model answers about one comment or one method in the file, phrased so
-  that yes is the finding. In a question, `comment` is the comment, `code` is the class, module, method or statement it
-  is about or in, and `method` is a method's own source. A place that gets a yes counts against the file, as an offense
-  does.
-  Put a yes right by changing that comment or method so that the question would be answered no, and never by changing
-  what the code does. Where a fix is given, follow it. This project asks:
+  The guidelines are questions that a judgment model answers about one place in the file—a comment, method, class,
+  subclass or test—phrased so that yes is the finding. In a question, `comment` is the comment, `code` is the class,
+  module, method or statement it is about or in (or for a test, the class under test), `method` is a method's own
+  source, `class` is a class's source, `superclass` is its superclass's source, and `test` is a test's source. A place
+  that gets a yes counts against the file, as an offense does.
+  Put a yes right by changing that place so that the question would be answered no, and never by changing what the code
+  does. Where a fix is given, follow it. This project asks:
 
 how: |-
   You are given the file and what is wrong with it, a line for each. Rewrite the file so that none of it remains and

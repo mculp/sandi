@@ -86,14 +86,22 @@ guidelines on by name in `.sandi.yml`:
 
 ```yaml
 guidelines:
-  - WhatComment       # a comment inside a method that only says what the lines after it do
-  - StaleComment      # a comment that the code it is about contradicts
-  - AskForWhat        # a method that tells another object how to do a job, step by step
-  - Demeter           # a method that reaches through an object to that object's collaborators
-  - InjectDependency  # a method that creates an object of a class it could be given instead
-  - TypeSwitch        # a method that decides what to do by checking what kind of object it has
-  - FlagParameter     # a method with a parameter that chooses which of its behaviors runs
-  - NullCheck         # a method that checks for nil where an object standing for nothing could answer
+  - WhatComment        # a comment inside a method that only says what the lines after it do
+  - StaleComment       # a comment that the code it is about contradicts
+  - AskForWhat         # a method that tells another object how to do a job, step by step
+  - Demeter            # a method that reaches through an object to that object's collaborators
+  - InjectDependency   # a method that creates an object of a class it could be given instead
+  - TypeSwitch         # a method that decides what to do by checking what kind of object it has
+  - FlagParameter      # a method with a parameter that chooses which of its behaviors runs
+  - NullCheck          # a method that checks for nil where an object standing for nothing could answer
+  - HiddenStructure    # a method that reads an array or hash by an unnamed position or key
+  - OneJob             # a method that does more than one distinct job
+  - ConceptName        # a method named for how it works rather than the concept it represents
+  - OneResponsibility  # a class whose description would take "and" or "or"
+  - EmbeddedType       # a class whose methods branch on a kind/type attribute
+  - PrimitiveConcept   # a class passing around a string or number with behavior of its own
+  - SharingSubclass    # a subclass inheriting only to reuse its superclass's code
+  - TestsHow           # a test checking private methods or outgoing queries instead of results and commands
 ```
 
 ### Places
@@ -110,10 +118,16 @@ Each guideline reads some kinds of place, and is asked about every place of thos
   A directive between a comment and the code under it doesn't separate them.
 - **A comment after code on its line**, as in `retries = 3 # three tries`, for StaleComment alone. It is sent with the
   method it is inside, or else the smallest statement that holds its line, which for that example is the line itself.
-- **A method**, for the other six: every `def` and every `define_method` call given a block, wherever it is defined,
-  whether in a class or module, in `class << self`, in a block or at the top of a script. It is sent as its own source,
-  from the start of the `def` or the call to its closing `end` or brace, as though it began its line, so nothing else on
-  its line goes with it.
+- **A method**, for the nine method guidelines: every `def` and every `define_method` call given a block, wherever it is
+  defined, whether in a class or module, in `class << self`, in a block or at the top of a script. It is sent as its own
+  source, from the start of the `def` or the call to its closing `end` or brace, as though it began its line, so nothing
+  else on its line goes with it.
+- **A class**, for OneResponsibility, EmbeddedType and PrimitiveConcept: every `class` definition, sent de-indented up
+  to 100 lines. `class << self` is read as part of its enclosing class rather than separately.
+- **A subclass**, for SharingSubclass: every `class` with a superclass defined in the project's inspected files, sent
+  together with that superclass's source.
+- **A test**, for TestsHow: every Minitest `def test_*` method and every RSpec or Minitest::Spec `it`/`specify` block in
+  a test or spec file whose class under test is defined in the project's inspected files, sent together with that class.
 
 Jev judges worse as what it reads grows, so what it is sent is one definition or statement, never the whole file, and
 stops at 100 lines: the first 100, or for a comment further into something longer, the 100 around it. Sandi's rules
@@ -139,6 +153,10 @@ sandi's own choice, not hers, and it leaves these out:
   with `define_method` given a block through `&`, which has no body of its own to read. The method guidelines read what
   RuboCop's `MethodLength` counts as a method, so that rule 2 and the guidelines agree on what one is, and it counts
   only those. Autocorrect's check that every method is still defined counts the same ones.
+- **A subclass whose superclass is external** (such as `StandardError` or `Minitest::Test`), since Jev cannot see the
+  superclass's code to judge specialization versus code sharing.
+- **A test whose class under test is not defined in the project's inspected files**, since Jev needs the class under
+  test to tell public messages from private helpers.
 
 ### Answers
 

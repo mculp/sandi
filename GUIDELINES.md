@@ -36,12 +36,13 @@ Jev is built for fast, narrow judgments, the kind a reader makes in a second wit
 ## The guidelines sandi has
 
 Each guideline in `config/guidelines.yml` says what kinds of place it reads with `about:`: `comment` by default,
-`trailing comment` or `method`, or a list of them. It is asked only about places of those kinds. Every question about
-one place goes to Jev in one request, and places that read the same, such as one method in two files, share it.
+`trailing comment`, `method`, `class`, `subclass` or `test`, or a list of them. It is asked only about places of those
+kinds. Every question about one place goes to Jev in one request, and places that read the same, such as one method in
+two files, share it.
 
-WhatComment and StaleComment are calibrated against Jev, as [Calibration](#calibration) describes. The six method
-guidelines aren't yet: they were written when no OpenRouter key was available to ask Jev about examples, so treat
-their counts as a draft until they are.
+WhatComment and StaleComment are calibrated against Jev, as [Calibration](#calibration) describes. The method, class,
+subclass and test guidelines aren't yet: they were written when no OpenRouter key was available to ask Jev about
+examples, so treat their counts as a draft until they are.
 
 ### Comments
 
@@ -100,6 +101,60 @@ instead?*
 "Nothing is Something" (RailsConf 2015), on the null object. A parser counts `nil?` and `&.`. It can't tell a check on
 real input from one that keeps passing a missing role around.
 
+**HiddenStructure**: *Does the method read an array or hash by a position or key whose meaning has no name?*
+POODR, chapter 2, on hiding data structures. A method that knows `cell[0]` is the rim and `cell[1]` the tire depends
+on the structure of the data, and a Struct gives those positions names. `ARGV.first` is fine, and only a reader knows
+the difference.
+
+**OneJob**: *Does the method do more than one distinct job?*
+POODR, chapter 2: methods, like classes, should have one responsibility. "All the Little Things" (RailsConf 2014)
+adds the squint test, in which changes in a method's shape and color show where it does different kinds of work.
+Five lines can still hold two jobs.
+
+**ConceptName**: *Does the method's name say how it works or what concrete case it handles, rather than what it means?*
+99 Bottles of OOP names a thing one level of abstraction above what it is now, such as `container` rather than
+`bottle`. A name's meaning is all judgment.
+
+### Classes
+
+They read each `class` definition, sent de-indented up to 100 lines. The state is `{"class": ...}`.
+
+**OneResponsibility**: *Does the class do more than one job, so that describing it in one sentence would take "and" or
+"or"?*
+POODR, chapter 2: describe the class in one sentence. "And" means more than one responsibility. "Or" means more than
+one, and unrelated. Cohesion metrics count shared instance variables, which misses a class whose methods share state
+but do unrelated jobs.
+
+**EmbeddedType**: *Do the class's methods branch on an attribute that says what kind of thing the object is?*
+POODR, chapter 6: an attribute like `style`, checked to choose between road and mountain behavior, is a subclass
+waiting to be made.
+
+**PrimitiveConcept**: *Does the class pass around a string or number that stands for a domain concept with behavior of
+its own?*
+99 Bottles of OOP, where the integer bottle number becomes an object once its behavior is spread across conditionals.
+That's primitive obsession, a code smell.
+
+### Subclasses
+
+They read each `class` with a superclass defined in the project's inspected files, sent with that superclass's source.
+The state is `{"class": ..., "superclass": ...}`.
+
+**SharingSubclass**: *Is the class a subclass only to reuse its superclass's code, rather than a more specific kind of
+it?*
+"Nothing is Something" and POODR, chapter 6: inheritance is for specialization, and composition is for sharing
+behavior.
+
+### Tests
+
+They read each Minitest `def test_*` method and each RSpec or Minitest::Spec `it`/`specify` block in a test or spec
+file whose class under test is defined in the project's inspected files, sent with that class. The state is
+`{"test": ..., "code": ...}`.
+
+**TestsHow**: *Does the test check how the object does its work, such as a private method or an outgoing query, rather
+than what it returns or the commands it sends?*
+POODR, chapter 9: test an incoming message by its result or its public side effects, expect an outgoing command, and
+leave private methods and outgoing queries alone.
+
 ## Calibration
 
 The comment questions were calibrated on November 4, 2026, against `typesafe/jev-1.14`. OpenRouter answered it with the
@@ -155,55 +210,6 @@ WhatComment on the comment above `AutocorrectGuidelinesTest` in `test/autocorrec
 answers and needs no key, so a comment that changes shows as not judged until someone records its answers with
 `sandi --update`.
 
-## Guidelines to come
-
-sandi reads comments and methods. The method guidelines below need only their questions. The rest need Jev to read
-another place: a class or a test.
-
-### Methods
-
-**HiddenStructure**: *Does the method read an array or hash by a position or key whose meaning has no name?*
-POODR, chapter 2, on hiding data structures. A method that knows `cell[0]` is the rim and `cell[1]` the tire depends
-on the structure of the data, and a Struct gives those positions names. `ARGV.first` is fine, and only a reader knows
-the difference.
-
-**OneJob**: *Does the method do more than one thing?*
-POODR, chapter 2: methods, like classes, should have one responsibility. "All the Little Things" (RailsConf 2014)
-adds the squint test, in which changes in a method's shape and color show where it does different kinds of work.
-Five lines can still hold two jobs.
-
-**ConceptName**: *Does the method's name say how it works or what it's made of, rather than what it means?*
-99 Bottles of OOP names a thing one level of abstraction above what it is now, such as `container` rather than
-`bottle`. A name's meaning is all judgment.
-
-### Classes
-
-**OneResponsibility**: *Does the class do more than one job, so that describing it would take "and" or "or"?*
-POODR, chapter 2: describe the class in one sentence. "And" means more than one responsibility. "Or" means more than
-one, and unrelated. Cohesion metrics count shared instance variables, which misses a class whose methods share state
-but do unrelated jobs.
-
-**EmbeddedType**: *Do the class's methods branch on an attribute that says what kind of thing the object is?*
-POODR, chapter 6: an attribute like `style`, checked to choose between road and mountain behavior, is a subclass
-waiting to be made.
-
-**SharingSubclass**: *Is the class a subclass only to reuse its superclass's code, rather than a more specific kind of
-it?*
-"Nothing is Something" and POODR, chapter 6: inheritance is for specialization, and composition is for sharing
-behavior. Jev needs the superclass in the state as well.
-
-**PrimitiveConcept**: *Does the class pass around a string or number that stands for a concept with behavior of its
-own?*
-99 Bottles of OOP, where the integer bottle number becomes an object once its behavior is spread across conditionals.
-That's primitive obsession, a code smell.
-
-### Tests
-
-**TestsHow**: *Does the test check how the object does its work, such as a private method or a query it sends, rather
-than what it returns or the commands it sends?*
-POODR, chapter 9: test an incoming message by its result or its public side effects, expect an outgoing command, and
-leave private methods and outgoing queries alone. Jev needs the class under test as well.
-
 ## Advice that is a rule after all
 
 Some of her advice can be counted exactly with Prism, so sandi ships them as opt-in rules under `rules:` in
@@ -218,7 +224,6 @@ Some of her advice can be counted exactly with Prism, so sandi ships them as opt
 
 ## What to build next
 
-1. Calibrate the six method guidelines the way the comment guidelines were, and turn each on for sandi once it is. They
-   read `define_method` blocks now, so the examples should include some.
-2. Add HiddenStructure, OneJob and ConceptName. Methods are read already, so each needs only a calibrated question.
-3. Add classes, then tests.
+1. Calibrate the nine method guidelines, three class guidelines, SharingSubclass and TestsHow against Jev on labeled
+   examples and real codebases once an OpenRouter key is available, and turn calibrated ones on for sandi.
+2. Add any further rules from POODR and 99 Bottles that Prism can count cleanly without false positives.
