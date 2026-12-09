@@ -219,8 +219,14 @@ Some of her advice can be counted exactly with Prism, so sandi ships them as opt
   predicate (`def foo`, `def foo?`, `define_method(:foo)`).
 - **ArgumentOrder** (POODR, chapter 3): a method taking more than one positional parameter (excluding `[]=`), where
   keyword arguments would remove argument-order dependencies.
+- **ExplicitDefaults** (POODR, chapter 3): using `hash[:key] || default` (or string key) instead of `Hash#fetch` or
+  keyword defaults, which silently overrides intentional `false` or `nil` values.
 - **AvoidSuper** (POODR, chapter 6): a call to `super`, where a hook message from the superclass would decouple the
   subclass from the superclass's algorithm.
+- **ShallowHierarchy** (POODR, chapters 6–7): a class whose project-defined superclass chain is deeper than one level
+  (a subclass of a subclass), signaling a hierarchy to flatten or replace with composition.
+- **NoPrivateTestCalls** (POODR, chapter 9 & "The Magic Tricks of Testing"): calling `send`/`__send__` with a literal
+  method name or `instance_variable_get`/`instance_variable_set` in test or spec files.
 
 ## What to build next
 

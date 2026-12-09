@@ -6,6 +6,8 @@ require_relative "test_helper"
 
 # Opt-in rules from Sandi Metz's books that Prism can count exactly, without RuboCop or an API key.
 module RulesFixtures
+  ALL_RULES = "HideInstanceVariables, ArgumentOrder, ExplicitDefaults, AvoidSuper, ShallowHierarchy, NoPrivateTestCalls"
+
   GEAR = <<~RUBY
     class Gear
       def initialize(chainring, cog)
@@ -127,7 +129,7 @@ class HideInstanceVariablesRuleTest < SandiCase
     rubocop_reports("lib/a.rb" => [])
     assert_equal 2, sandi(key: nil)
     assert_includes @err, "NotARule"
-    assert_includes @err, "HideInstanceVariables, ArgumentOrder, AvoidSuper"
+    assert_includes @err, ALL_RULES
   end
 
   def test_instance_variable_reads_outside_initialize_and_their_accessor_count

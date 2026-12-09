@@ -44,10 +44,13 @@ module Sandi
 
     attr_reader :entries
 
-    def resolve(name, namespace: [], prefer_outside: nil)
+    def lookup(name, namespace: [], prefer_outside: nil)
       return nil if name.to_s.empty?
-      found = exact_match(name, namespace, prefer_outside) || short_match(name, prefer_outside)
-      found&.code
+      exact_match(name, namespace, prefer_outside) || short_match(name, prefer_outside)
+    end
+
+    def resolve(name, namespace: [], prefer_outside: nil)
+      lookup(name, namespace: namespace, prefer_outside: prefer_outside)&.code
     end
 
     private

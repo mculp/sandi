@@ -14,6 +14,7 @@ module Sandi
           "so callers do not depend on argument order."
       end
 
+      def self.findings_in(sources) = sources.flat_map { |source| findings(source) }
       def self.findings(source) = new(source).findings
 
       def initialize(source) = @source = source

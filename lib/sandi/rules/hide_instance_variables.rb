@@ -14,6 +14,8 @@ module Sandi
           "reader method (e.g. add attr_reader and call the reader)."
       end
 
+      def self.findings_in(sources) = sources.flat_map { |source| findings(source) }
+
       def self.findings(source)
         new(source.file).tap { |visitor| visitor.visit(source.root) }.findings
       end
