@@ -191,8 +191,9 @@ ConceptName:
       `bottle_count_string` or `check_if_zero_and_return_no_more`) instead of naming the domain concept one level of
       abstraction higher (such as `container` or `quantity`).
     "false": >-
-      The method's name states what it means or asks for in the domain, or follows a standard Ruby or framework
-      convention (such as `initialize`, `to_s`, `to_h`, `call`, `each`, or a predicate like `empty?`).
+      The method's name states what it means or asks for in the domain, or follows a standard Ruby, framework or testing
+      convention (such as `initialize`, `to_s`, `to_h`, `call`, `each`, a predicate like `empty?`, a Minitest `test_*`
+      method describing a test case, or a visitor/hook callback like `visit_*`).
 
 # Practical Object-Oriented Design in Ruby, chapter 2: describe the class in one sentence; "and" or "or" signals more
 # than one responsibility.
