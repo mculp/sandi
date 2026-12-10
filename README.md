@@ -1,5 +1,7 @@
 # sandi
 
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/739fcad41b0e469690a83bb16ce7a15e)](https://app.codacy.com/gh/mculp/sandi/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
+
 A ratchet on [Sandi Metz's four rules](https://thoughtbot.com/blog/sandi-metz-rules-for-developers), and on her
 guidelines if you ask for them.
 
