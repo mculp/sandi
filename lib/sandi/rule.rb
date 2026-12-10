@@ -35,8 +35,12 @@ module Sandi
 
     def initialize(checker) = @checker = checker
 
-    def name = @checker.rule_name
-    def guidance = @checker.guidance
-    def findings_in(sources) = @checker.findings_in(sources)
+    def name = checker.rule_name
+    def guidance = checker.guidance
+    def findings_in(sources) = checker.findings_in(sources)
+
+    private
+
+    attr_reader :checker
   end
 end

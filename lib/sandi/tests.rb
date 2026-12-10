@@ -16,46 +16,53 @@ module Sandi
 
     # Walks one test file and collects Minitest `def test_*` methods and RSpec/Minitest::Spec `it`/`specify` blocks.
     class Scanner < Prism::Visitor
+      def self.scan(source:, index:)
+        visitor = new(source: source, index: index)
+        visitor.visit(source.root)
+        visitor.cases
+      end
+
       attr_reader :cases
 
-      def initialize(source, index)
-        super()
-        @source, @index, @subjects, @cases = source, index, [], []
+      def initialize(source:, index:, case_class: TestCase)
+        @source, @index, @case_class, @subjects, @cases = source, index, case_class, [], []
       end
 
-      def visit_class_node(node) = with_subject(subject_from_class(node.constant_path.slice)) { super }
-
-      def visit_def_node(node)
-        record(node) if node.name.to_s.start_with?("test_")
-        super
-      end
+      def visit_class_node(node) = with_subject(subject_from_class(node.constant_path.slice)) { visit_child_nodes(node) }
+      def visit_def_node(node) = (record(node) if node.name.to_s.start_with?("test_"))
 
       def visit_call_node(node)
-        return super unless node.block.is_a?(Prism::BlockNode)
-        return with_subject(subject_from_describe(node)) { super } if describe?(node)
-        record(node) if SPEC_EXAMPLES.include?(node.name)
-        super
+        return visit_describe(node) if describe_block?(node)
+        example_block?(node) ? record(node) : visit_child_nodes(node)
       end
 
       private
 
+      attr_reader :source, :index, :case_class, :subjects
+
+      def example_block?(node) = node.block.is_a?(Prism::BlockNode) && SPEC_EXAMPLES.include?(node.name)
+      def visit_describe(node) = with_subject(subject_from_describe(node)) { visit_child_nodes(node) }
+      def describe_block?(node) = node.block.is_a?(Prism::BlockNode) && describe?(node)
+
       def record(node)
         subject = resolved_subject
-        return unless subject
-        @cases << TestCase.new(@source.file, node.location.start_line, node.location.start_column,
-                               @source.snippet(node), subject)
+        cases << build_case(node: node, subject: subject) if subject
+      end
+
+      def build_case(node:, subject:)
+        case_class.new(source.file, node.location.start_line, node.location.start_column, source.snippet(node), subject)
       end
 
       def resolved_subject
-        hints = [*@subjects.reverse.compact, subject_from_file]
-        hints.filter_map { |hint| @index.resolve(hint, prefer_outside: @source.file) }.first
+        hints = [*subjects.reverse.compact, subject_from_file]
+        hints.filter_map { |hint| index.resolve(hint, prefer_outside: source.file) }.first
       end
 
       def with_subject(hint)
-        @subjects.push(hint)
+        subjects.push(hint)
         yield
       ensure
-        @subjects.pop
+        subjects.pop
       end
 
       def describe?(node) = node.name == :describe && (node.receiver.nil? || node.receiver.slice == "RSpec")
@@ -72,23 +79,23 @@ module Sandi
       end
 
       def subject_from_file
-        stem = File.basename(@source.file, ".rb").sub(/_(?:test|spec)\z/, "")
+        stem = File.basename(source.file, ".rb").sub(/_(?:test|spec)\z/, "")
         stem.split("_").map(&:capitalize).join
       end
     end
 
     def self.in(sources) = new(sources).to_a
 
-    def initialize(sources)
-      @sources, @index = sources, ClassIndex.new(sources)
+    def initialize(sources, index: ClassIndex.new(sources), scanner: Scanner)
+      @sources, @index, @scanner = sources, index, scanner
     end
 
     def to_a
-      @sources.select { |source| source.file.match?(TEST_FILE) }.flat_map { |source| scan(source) }
+      sources.select { |source| source.file.match?(TEST_FILE) }.flat_map { |source| scanner.scan(source: source, index: index) }
     end
 
     private
 
-    def scan(source) = Scanner.new(source, @index).tap { |visitor| visitor.visit(source.root) }.cases
+    attr_reader :sources, :index, :scanner
   end
 end

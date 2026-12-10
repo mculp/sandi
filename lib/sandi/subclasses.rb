@@ -12,17 +12,19 @@ module Sandi
 
     def self.in(sources) = new(sources).to_a
 
-    def initialize(sources) = @index = ClassIndex.new(sources)
+    def initialize(sources, index: ClassIndex.new(sources)) = @index = index
 
-    def to_a = @index.entries.filter_map { |entry| place(entry) }
+    def to_a = index.entries.filter_map { |entry| place(entry) }
 
     private
 
+    attr_reader :index
+
     def place(entry)
-      superclass = entry.node.superclass
-      return unless superclass
-      parent = @index.resolve(superclass.slice, namespace: entry.namespace)
-      Subclass.new(entry.file, entry.node.location.start_line, entry.node.location.start_column, entry.code, parent) if parent
+      name = entry.superclass_name
+      return unless name
+      parent = index.resolve(name, namespace: entry.namespace)
+      Subclass.new(entry.file, entry.line, entry.column, entry.code, parent) if parent
     end
   end
 end

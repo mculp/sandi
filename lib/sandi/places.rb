@@ -27,7 +27,13 @@ module Sandi
       @paths, @root, @found = paths, root, {}
     end
 
-    def of(about) = @found[about] ||= FINDERS.fetch(about).in(sources)
-    def sources = @sources ||= @paths.map { |path| Source.read(path, root: @root) }
+    def of(about) = found[about] ||= FINDERS.fetch(about).in(sources)
+    def sources = @sources ||= paths.map { |path| read_source(path) }
+
+    private
+
+    attr_reader :paths, :root, :found
+
+    def read_source(path) = Source.read(path, root: root)
   end
 end

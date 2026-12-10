@@ -7,14 +7,15 @@ module Sandi
   class Rules
     NAME = "rules"
 
-    def initialize(rules, places, baseline:)
-      @rules, @places, @baseline = rules, places, baseline
+    def initialize(rules:, places:, baseline:, tally_class: Tally)
+      @rules, @places, @baseline, @tally_class = rules, places, baseline, tally_class
     end
 
     def name = NAME
-    def description = "#{@rules.map(&:name).join(", ")} read with Prism"
-    def tally = @tally ||= Tally.new(findings.map(&:counts_against).tally)
-    def summary = [counts, *pointers]
+    def prepare = nil
+    def description = "#{rules.map(&:name).join(", ")} read with Prism"
+    def tally = @tally ||= build_tally
+    def summary = [counts] + pointers
 
     def problems(path)
       found = findings.select { |finding| finding.file == path }
@@ -23,11 +24,15 @@ module Sandi
 
     private
 
-    def findings = @findings ||= @rules.flat_map { |rule| rule.findings_in(@places.sources) }
-    def counts = "#{NAME}: #{tally.summary(@places.sources.size)}"
+    attr_reader :rules, :places, :baseline, :tally_class
+
+    def build_tally = tally_class.new(findings.map(&:counts_against).tally)
+
+    def findings = @findings ||= rules.flat_map { |rule| rule.findings_in(places.sources) }
+    def counts = "#{NAME}: #{tally.summary(places.sources.size)}"
 
     def pointers
-      risen = tally.changes_from(@baseline).select(&:worse?).map { |change| [change.file, change.name] }
+      risen = tally.changes_from(baseline).select(&:worse?).map { |change| [change.file, change.name] }
       findings.select { |finding| risen.include?(finding.counts_against) }.map(&:pointer).uniq.sort
     end
   end

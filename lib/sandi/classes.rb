@@ -16,7 +16,9 @@ module Sandi
 
     private
 
-    def class_nodes = @source.nodes.select { |node| node.type == :class_node }
-    def place(node) = Definition.new(@source.file, node.location.start_line, node.location.start_column, @source.snippet(node))
+    attr_reader :source
+
+    def class_nodes = source.nodes.select { |node| node.type == :class_node }
+    def place(node) = Definition.new(source.file, node.location.start_line, node.location.start_column, source.snippet(node))
   end
 end

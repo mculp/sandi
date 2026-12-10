@@ -17,12 +17,12 @@ module Sandi
 
     def initialize(counts = {}) = @counts = counts
 
-    def keys = @counts.keys
-    def count(key) = @counts.fetch(key, 0)
+    def keys = counts.keys
+    def count(key) = counts.fetch(key, 0)
 
     # What one file has, by name: {"MethodLength" => 2}.
-    def of(file) = @counts.select { |(path, _name), _count| path == file }.to_h { |(_path, name), count| [name, count] }
-    def total = @counts.values.sum
+    def of(file) = to_h.fetch(file, {})
+    def total = counts.values.sum
     def file_count = keys.map(&:first).uniq.size
 
     # What a counter's summary says of its counts, out of the files it read: "3 (ClassLength 1, MethodLength 2) in 2
@@ -37,15 +37,17 @@ module Sandi
     end
 
     def to_h
-      @counts.sort.each_with_object({}) { |((file, name), count), nested| (nested[file] ||= {})[name] = count }
+      counts.sort.each_with_object({}) { |((file, name), count), nested| (nested[file] ||= {})[name] = count }
     end
 
     private
 
+    attr_reader :counts
+
     def kinds = by_name.map { |name, count| "#{name} #{count}" }.join(", ")
 
     def by_name
-      @counts.each_with_object(Hash.new(0)) { |((_file, name), count), sums| sums[name] += count }.sort.to_h
+      counts.each_with_object(Hash.new(0)) { |((_file, name), count), sums| sums[name] += count }.sort.to_h
     end
   end
 end

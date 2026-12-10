@@ -13,24 +13,26 @@ module Sandi
     end
 
     def noul(key) = recorded[key]
-    def record(key, noul) = (recorded[key] = noul.round(3))
+    def record(key:, noul:) = (recorded[key] = noul.round(3))
 
     # Writes what is recorded if that changed, keeping only the given keys when pruning.
     def save(keys)
-      kept = (@prune ? recorded.slice(*keys) : recorded).sort.to_h
-      File.write(@path, "#{JSON.pretty_generate(kept)}\n") unless kept == read
+      kept = (prune ? recorded.slice(*keys) : recorded).sort.to_h
+      File.write(path, "#{JSON.pretty_generate(kept)}\n") unless kept == read
     rescue SystemCallError => error
       raise Error, "sandi could not save Jev's answers: #{error.message}"
     end
 
     private
 
+    attr_reader :path, :prune
+
     def recorded = @recorded ||= read
 
     def read
-      File.exist?(@path) ? JSON.parse(File.read(@path)) : {}
+      File.exist?(path) ? JSON.parse(File.read(path)) : {}
     rescue JSON::ParserError => error
-      raise Error, "#{@path} is not valid JSON: #{error.message}"
+      raise Error, "#{path} is not valid JSON: #{error.message}"
     end
   end
 end

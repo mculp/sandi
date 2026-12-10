@@ -12,17 +12,17 @@ module Sandi
 
     attr_reader :file
 
-    def self.read(file, root:) = new(file, Prism.parse_file(File.join(root, file)))
+    def self.read(file, root:) = new(file: file, parse: Prism.parse_file(File.join(root, file)))
 
-    def initialize(file, parse)
+    def initialize(file:, parse:)
       @file, @parse = file, parse
     end
 
-    def root = @parse.value
-    def comments = @parse.comments
-    def magic_comments = @parse.magic_comments
-    def nodes = @nodes ||= walk(@parse.value)
-    def lines = @lines ||= @parse.source.source.lines
+    def root = parse.value
+    def comments = parse.comments
+    def magic_comments = parse.magic_comments
+    def nodes = @nodes ||= walk(parse.value)
+    def lines = @lines ||= parse.source.source.lines
 
     # Every node that stands alone in a body: of the file, a class, a method, a block, an if, and so on.
     def statements = @statements ||= nodes.select { |node| node.type == :statements_node }.flat_map(&:body)
@@ -41,6 +41,8 @@ module Sandi
     end
 
     private
+
+    attr_reader :parse
 
     def walk(node) = [node, *node.compact_child_nodes.flat_map { |child| walk(child) }]
 

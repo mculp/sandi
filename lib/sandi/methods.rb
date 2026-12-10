@@ -21,10 +21,12 @@ module Sandi
       @source = source
     end
 
-    def to_a = @source.method_nodes.map { |node| place(node) }
+    def to_a = source.method_nodes.map { |node| place(node) }
 
     private
 
-    def place(node) = Method.new(@source.file, node.location.start_line, node.location.start_column, @source.snippet(node))
+    attr_reader :source
+
+    def place(node) = Method.new(source.file, node.location.start_line, node.location.start_column, source.snippet(node))
   end
 end

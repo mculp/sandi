@@ -15,17 +15,21 @@ module Sandi
         "Use Hash#fetch or keyword argument defaults instead of `hash[:key] || default`, which overrides false or nil."
       end
 
-      def self.findings_in(sources) = sources.flat_map { |source| new(source).findings }
+      def self.findings_in(sources, builder: method(:new)) = sources.flat_map { |source| builder.call(source).findings }
 
-      def initialize(source) = @source = source
+      def initialize(source, finding_class: Rule::Finding)
+        @source, @finding_class = source, finding_class
+      end
 
       def findings
-        @source.nodes.select { |node| hash_or_default?(node) }.map { |node| finding(node) }
+        source.nodes.select { |node| fallback_default?(node) }.map { |node| finding(node) }
       end
 
       private
 
-      def hash_or_default?(node)
+      attr_reader :source, :finding_class
+
+      def fallback_default?(node)
         node.type == :or_node && hash_lookup?(node.left)
       end
 
@@ -36,7 +40,7 @@ module Sandi
       end
 
       def finding(node)
-        Rule::Finding.new(@source.file, node.location.start_line, self.class.rule_name, MESSAGE)
+        finding_class.new(source.file, node.location.start_line, self.class.rule_name, MESSAGE)
       end
     end
   end

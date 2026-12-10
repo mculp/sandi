@@ -23,7 +23,9 @@ module Sandi
 
     private
 
-    def role_modules = @source.nodes.select { |node| node.type == :module_node && defines_behavior?(node) }
+    attr_reader :source
+
+    def role_modules = source.nodes.select { |node| node.type == :module_node && defines_behavior?(node) }
 
     def defines_behavior?(node)
       statements = node.body.is_a?(Prism::StatementsNode) ? node.body.body : []
@@ -34,6 +36,6 @@ module Sandi
       BEHAVIOR_NODES.include?(stmt.type) || (stmt.type == :call_node && BEHAVIOR_CALLS.include?(stmt.name))
     end
 
-    def place(node) = Definition.new(@source.file, node.location.start_line, node.location.start_column, @source.snippet(node))
+    def place(node) = Definition.new(source.file, node.location.start_line, node.location.start_column, source.snippet(node))
   end
 end

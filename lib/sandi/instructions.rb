@@ -18,15 +18,17 @@ module Sandi
 
     private
 
+    attr_reader :chosen, :rules
+
     def extra_rules
-      return [] if @rules.empty?
-      [WORDS.fetch("extra_rules"), @rules.map { |rule| "- #{rule.name}: #{rule.guidance}" }.join("\n")]
+      return [] if rules.empty?
+      [WORDS.fetch("extra_rules"), rules.map { |rule| "- #{rule.name}: #{rule.guidance}" }.join("\n")]
     end
 
     # The section on guidelines, or nothing when the project asks about none.
     def guidelines
-      return [] if @chosen.empty?
-      [WORDS.fetch("guidelines"), @chosen.map { |guideline| entry(guideline) }.join("\n")]
+      return [] if chosen.empty?
+      [WORDS.fetch("guidelines"), chosen.map { |guideline| entry(guideline) }.join("\n")]
     end
 
     def entry(guideline)

@@ -60,16 +60,17 @@ module AutocorrectHelper
              "cost_details" => {"upstream_inference_cost" => charged}}
     {"choices" => [{"message" => {"content" => fenced(QUICK)}}], "usage" => usage}
   end
-  def read(path) = File.read(File.join(@root, path))
+
+  def read(path) = File.read(File.join(root, path))
 
   # What was sent to the model, one string for each request.
-  def asked = @model.requests.map { |request| request.body["messages"].map { |message| message["content"] }.join("\n") }
+  def asked = model_server.requests.map { |request| request.body["messages"].map { |message| message["content"] }.join("\n") }
 
   # What the model is told before it is sent the file, which is the same in every request.
-  def told = @model.requests.first.body["messages"].first["content"]
+  def told = model_server.requests.first.body["messages"].first["content"]
 
   # The reply for the request being answered: the first of these for the first request, the second for the rest.
-  def first_then(first, rest) = fenced(@model.requests.size == 1 ? first : rest)
+  def first_then(first:, rest:) = fenced(model_server.requests.size == 1 ? first : rest)
 
   # The file in a request with one LONG line less: the reply of a model that fixes one offense at a time.
   def one_less(body)
@@ -78,16 +79,16 @@ module AutocorrectHelper
   end
 
   # lib/a.rb as `source`, a `.sandi.yml` that says how to autocorrect, and the fake tools that count and test it.
-  def project(source = SLOW, sandi_yml = TESTED)
-    write("lib/a.rb", source)
-    write(".sandi.yml", sandi_yml)
-    install("rubocop", RUBOCOP, shell: RbConfig.ruby)
-    install("project-tests", TESTS, shell: RbConfig.ruby)
+  def project(source = SLOW, sandi_yml: TESTED)
+    write("lib/a.rb", body: source)
+    write(".sandi.yml", body: sandi_yml)
+    install("rubocop", script: RUBOCOP, shell: RbConfig.ruby)
+    install("project-tests", script: TESTS, shell: RbConfig.ruby)
   end
 
   # A project, a model that answers as the block says, and `sandi --autocorrect` run on them: its exit status.
   def autocorrect(source = SLOW, sandi_yml: TESTED, &reply)
-    project(source, sandi_yml)
+    project(source, sandi_yml: sandi_yml)
     model(&reply)
     sandi("--autocorrect")
   end
@@ -96,13 +97,13 @@ module AutocorrectHelper
   # answers as the block says.
   def guided_project(source = NARRATED, &reply)
     jev_says_yes_to("add one")
-    project(source, GUIDED)
+    project(source, sandi_yml: GUIDED)
     model(&reply)
   end
 
   # `sandi --autocorrect` run on a guided project: its exit status.
   def guided(source = NARRATED, &reply)
-    guided_project(source, &reply)
-    sandi("--autocorrect")
+    jev_says_yes_to("add one")
+    autocorrect(source, sandi_yml: GUIDED, &reply)
   end
 end

@@ -30,10 +30,12 @@ module Sandi
 
     private
 
+    attr_reader :source
+
     def about(paragraph)
       said = paragraph.reject { |comment| for_tools?(comment) }
       node = subject(paragraph)
-      Comment.new(@source.file, line(said.first), text(said), code(node, said.first)) if node && said.any?
+      Comment.new(source.file, line(said.first), text(said), code(node: node, comment: said.first)) if node && said.any?
     end
 
     # What a comment is about, in the order it is looked for: the definition just under it, the method it is in, the
@@ -45,40 +47,40 @@ module Sandi
     # Comment lines next to each other, each on a line of its own, are one comment.
     def paragraphs = own_lines.slice_when { |above, below| line(below) != line(above) + 1 }
     def own_lines = inline.reject(&:trailing?)
-    def inline = @source.comments.grep(Prism::InlineComment)
+    def inline = source.comments.grep(Prism::InlineComment)
     def for_tools?(comment) = comment.location.slice.match?(DIRECTIVE) || magic?(comment)
-    def magic?(comment) = @source.magic_comments.any? { |magic| magic.key_loc.start_line == line(comment) }
+    def magic?(comment) = source.magic_comments.any? { |magic| magic.key_loc.start_line == line(comment) }
 
     def documented(paragraph) = definitions.find { |node| node.location.start_line == line(paragraph.last) + 1 }
 
     # The innermost method the comment is in, which of all that hold it is the one to end first.
     def method_around(paragraph)
-      methods = @source.method_nodes.select { |node| around?(node, paragraph) }
+      methods = source.method_nodes.select { |node| around?(node: node, paragraph: paragraph) }
       methods.min_by { |node| node.location.end_line }
     end
 
-    def around?(node, paragraph)
+    def around?(node:, paragraph:)
       node.location.start_line < line(paragraph.first) && line(paragraph.last) < node.location.end_line
     end
 
-    def beneath(paragraph) = @source.statements.find { |node| node.location.start_line == line(paragraph.last) + 1 }
+    def beneath(paragraph) = source.statements.find { |node| node.location.start_line == line(paragraph.last) + 1 }
 
     # The statement a comment is in without being just above it or in a method, such as the class it floats in.
     def holding(paragraph)
-      held = @source.statements.select { |node| @source.span(node).cover?(line(paragraph.first)..line(paragraph.last)) }
-      held.min_by { |node| @source.span(node).size }
+      held = source.statements.select { |node| source.span(node).cover?(line(paragraph.first)..line(paragraph.last)) }
+      held.min_by { |node| source.span(node).size }
     end
 
-    def definitions = @definitions ||= @source.nodes.select { |node| DEFINITIONS.include?(node.type) }
+    def definitions = @definitions ||= source.nodes.select { |node| DEFINITIONS.include?(node.type) }
 
     def text(paragraph) = paragraph.map { |comment| comment.location.slice.delete_prefix("#").delete_prefix(" ") }.join("\n")
 
     # At most a class's worth of lines of the definition: all of it, or when it is longer, its first lines, or the lines
     # around the comment if the comment is further in.
-    def code(node, comment)
-      last = @source.span(node).end
+    def code(node:, comment:)
+      last = source.span(node).end
       from = [node.location.start_line, [line(comment) - Source::LINES / 2, last - Source::LINES + 1].min].max
-      @source.lines[from - 1, [last - from + 1, Source::LINES].min].join
+      source.lines[from - 1, [last - from + 1, Source::LINES].min].join
     end
 
     def line(comment) = comment.location.start_line

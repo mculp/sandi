@@ -7,15 +7,10 @@ require_relative "fake_server"
 class FakeModel < FakeServer
   PATH = "/api/v1/chat/completions"
 
-  def initialize(statuses: [], replies: [], &content)
-    @content = content
-    super(statuses: statuses, replies: replies)
-  end
-
   private
 
   def made_up(body)
-    {"choices" => [{"message" => {"role" => "assistant", "content" => @content.call(body)}}],
+    {"choices" => [{"message" => {"role" => "assistant", "content" => handler.call(body)}}],
      "usage" => {"prompt_tokens" => 1000, "completion_tokens" => 500, "cost" => 0.01}}
   end
 end

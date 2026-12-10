@@ -15,19 +15,23 @@ module Sandi
           "its algorithm."
       end
 
-      def self.findings_in(sources) = sources.flat_map { |source| findings(source) }
-      def self.findings(source) = new(source).findings
+      def self.findings_in(sources, builder: method(:new)) = sources.flat_map { |source| builder.call(source).findings }
+      def self.findings(source, builder: method(:new)) = builder.call(source).findings
 
-      def initialize(source) = @source = source
+      def initialize(source, finding_class: Rule::Finding)
+        @source, @finding_class = source, finding_class
+      end
 
       def findings
-        @source.nodes.select { |node| SUPER_NODES.include?(node.type) }.map { |node| finding(node) }
+        source.nodes.select { |node| SUPER_NODES.include?(node.type) }.map { |node| finding(node) }
       end
 
       private
 
+      attr_reader :source, :finding_class
+
       def finding(node)
-        Rule::Finding.new(@source.file, node.location.start_line, self.class.rule_name, MESSAGE)
+        finding_class.new(source.file, node.location.start_line, self.class.rule_name, MESSAGE)
       end
     end
   end
