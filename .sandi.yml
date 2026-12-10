@@ -1,9 +1,39 @@
-# sandi holds its own comments to its guidelines. Jev's answers are committed in .sandi-judgments.json, so CI replays
-# them and needs no key. After a change to a comment, or to the code it is about, record the new answers with
+# sandi holds itself to all of its own rules and guidelines. Jev's answers are committed in .sandi-judgments.json, so
+# CI replays them and needs no key. After a change to code or a comment, record the new answers with
 # `bundle exec exe/sandi --update` and OPENROUTER_API_KEY set, and commit them.
+rules:
+  - HideInstanceVariables
+  - ArgumentOrder
+  - ExplicitDefaults
+  - AvoidSuper
+  - ShallowHierarchy
+  - NoPrivateTestCalls
+
 guidelines:
   - WhatComment
   - StaleComment
+  - AskForWhat
+  - Demeter
+  - InjectDependency
+  - TypeSwitch
+  - FlagParameter
+  - NullCheck
+  - HiddenStructure
+  - OneJob
+  - ConceptName
+  - FeatureEnvy
+  - CommandQueryMix
+  - OneResponsibility
+  - EmbeddedType
+  - PrimitiveConcept
+  - ExplicitInterface
+  - DataClump
+  - SharingSubclass
+  - LiskovViolation
+  - CohesiveRole
+  - ModuleCoupling
+  - TestsHow
+  - MocksSubject
 
 # `bundle exec exe/sandi --autocorrect` asks these models, in turn, to rewrite the files that break a rule or a
 # guideline, and keeps a rewrite only if the counts fall, no method is lost and the tests pass.

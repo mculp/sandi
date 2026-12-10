@@ -22,7 +22,7 @@ module Sandi
     def autocorrect
       found = settings.fetch("autocorrect", {})
       raise Error, "#{@path} should say how to autocorrect, as in autocorrect: {test: rake}" unless found.is_a?(Hash)
-      Autocorrection.new(found["test"], Array(found["model"] || Rewriter::MODEL))
+      Autocorrection.new(found["test"], Array(found.fetch("model", Rewriter::MODEL)))
     end
 
     private

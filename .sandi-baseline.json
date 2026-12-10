@@ -7,8 +7,374 @@
     "counter": "distinct constants a script calls methods on outside any def, read with Prism; limit 1",
     "counts": {}
   },
+  "rules": {
+    "counter": "HideInstanceVariables, ArgumentOrder, ExplicitDefaults, AvoidSuper, ShallowHierarchy, NoPrivateTestCalls read with Prism",
+    "counts": {
+      "lib/sandi/autocorrect.rb": {
+        "ArgumentOrder": 1,
+        "HideInstanceVariables": 7
+      },
+      "lib/sandi/baseline.rb": {
+        "HideInstanceVariables": 4
+      },
+      "lib/sandi/callees.rb": {
+        "AvoidSuper": 2,
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/checks.rb": {
+        "ArgumentOrder": 6,
+        "HideInstanceVariables": 5
+      },
+      "lib/sandi/class_index.rb": {
+        "ArgumentOrder": 4,
+        "AvoidSuper": 3,
+        "HideInstanceVariables": 9
+      },
+      "lib/sandi/classes.rb": {
+        "HideInstanceVariables": 3
+      },
+      "lib/sandi/cli.rb": {
+        "ArgumentOrder": 1,
+        "HideInstanceVariables": 17
+      },
+      "lib/sandi/comments.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 11
+      },
+      "lib/sandi/entry_points.rb": {
+        "HideInstanceVariables": 3
+      },
+      "lib/sandi/guideline.rb": {
+        "ArgumentOrder": 1,
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/guidelines.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 10
+      },
+      "lib/sandi/instructions.rb": {
+        "HideInstanceVariables": 4
+      },
+      "lib/sandi/jev.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 3
+      },
+      "lib/sandi/judge.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 20
+      },
+      "lib/sandi/judgments.rb": {
+        "ArgumentOrder": 1,
+        "HideInstanceVariables": 5
+      },
+      "lib/sandi/methods.rb": {
+        "HideInstanceVariables": 3
+      },
+      "lib/sandi/modules.rb": {
+        "HideInstanceVariables": 3
+      },
+      "lib/sandi/offenses.rb": {
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/open_router.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 9
+      },
+      "lib/sandi/places.rb": {
+        "HideInstanceVariables": 3
+      },
+      "lib/sandi/ratchet.rb": {
+        "ArgumentOrder": 1,
+        "HideInstanceVariables": 10
+      },
+      "lib/sandi/repair.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 36
+      },
+      "lib/sandi/rewriter.rb": {
+        "ArgumentOrder": 3,
+        "HideInstanceVariables": 16
+      },
+      "lib/sandi/rubocop.rb": {
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/rule.rb": {
+        "HideInstanceVariables": 3
+      },
+      "lib/sandi/rules.rb": {
+        "ArgumentOrder": 1,
+        "HideInstanceVariables": 5
+      },
+      "lib/sandi/rules/argument_order.rb": {
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/rules/avoid_super.rb": {
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/rules/explicit_defaults.rb": {
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/rules/hide_instance_variables.rb": {
+        "AvoidSuper": 9,
+        "HideInstanceVariables": 5
+      },
+      "lib/sandi/rules/no_private_test_calls.rb": {
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/rules/shallow_hierarchy.rb": {
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/settings.rb": {
+        "HideInstanceVariables": 5
+      },
+      "lib/sandi/source.rb": {
+        "ArgumentOrder": 1,
+        "HideInstanceVariables": 5
+      },
+      "lib/sandi/subclasses.rb": {
+        "HideInstanceVariables": 2
+      },
+      "lib/sandi/tally.rb": {
+        "HideInstanceVariables": 6
+      },
+      "lib/sandi/tests.rb": {
+        "ArgumentOrder": 1,
+        "AvoidSuper": 6,
+        "HideInstanceVariables": 11
+      },
+      "lib/sandi/verdict.rb": {
+        "HideInstanceVariables": 2
+      },
+      "test/autocorrect_guidelines_test.rb": {
+        "HideInstanceVariables": 14
+      },
+      "test/autocorrect_helper.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 4
+      },
+      "test/autocorrect_lost_methods_test.rb": {
+        "HideInstanceVariables": 1
+      },
+      "test/autocorrect_setup_test.rb": {
+        "HideInstanceVariables": 11
+      },
+      "test/autocorrect_test.rb": {
+        "HideInstanceVariables": 13
+      },
+      "test/class_guidelines_test.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 8
+      },
+      "test/cli_test.rb": {
+        "HideInstanceVariables": 19
+      },
+      "test/comment_places_test.rb": {
+        "ArgumentOrder": 4,
+        "HideInstanceVariables": 1
+      },
+      "test/fake_jev.rb": {
+        "AvoidSuper": 1,
+        "HideInstanceVariables": 1
+      },
+      "test/fake_model.rb": {
+        "AvoidSuper": 1,
+        "HideInstanceVariables": 1
+      },
+      "test/fake_server.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 8
+      },
+      "test/guidelines_test.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 41
+      },
+      "test/method_guidelines_test.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 14
+      },
+      "test/module_guidelines_test.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 4
+      },
+      "test/more_rules_test.rb": {
+        "ArgumentOrder": 1,
+        "HideInstanceVariables": 10
+      },
+      "test/rules_test.rb": {
+        "ArgumentOrder": 2,
+        "HideInstanceVariables": 18
+      },
+      "test/test_guidelines_test.rb": {
+        "HideInstanceVariables": 5
+      },
+      "test/test_helper.rb": {
+        "ArgumentOrder": 5,
+        "HideInstanceVariables": 18
+      }
+    }
+  },
   "guidelines": {
-    "counter": "WhatComment, StaleComment asked of comments; StaleComment asked of trailing comments by Jev (typesafe/jev-1.14) through OpenRouter, a yes at 0.7",
-    "counts": {}
+    "counter": "WhatComment, StaleComment asked of comments; StaleComment asked of trailing comments; AskForWhat, Demeter, InjectDependency, TypeSwitch, FlagParameter, NullCheck, HiddenStructure, OneJob, ConceptName, FeatureEnvy, CommandQueryMix asked of methods; OneResponsibility, EmbeddedType, PrimitiveConcept, ExplicitInterface, DataClump asked of classes; SharingSubclass, LiskovViolation asked of subclasses; CohesiveRole, ModuleCoupling asked of modules; TestsHow, MocksSubject asked of tests by Jev (typesafe/jev-1.14) through OpenRouter, a yes at 0.7",
+    "counts": {
+      "lib/sandi/autocorrect.rb": {
+        "FeatureEnvy": 1,
+        "InjectDependency": 1,
+        "OneJob": 1
+      },
+      "lib/sandi/callees.rb": {
+        "InjectDependency": 1,
+        "OneJob": 1
+      },
+      "lib/sandi/checks.rb": {
+        "CommandQueryMix": 1,
+        "InjectDependency": 1
+      },
+      "lib/sandi/class_index.rb": {
+        "CommandQueryMix": 1,
+        "FlagParameter": 1,
+        "InjectDependency": 2
+      },
+      "lib/sandi/cli.rb": {
+        "InjectDependency": 7,
+        "OneJob": 1
+      },
+      "lib/sandi/entry_points.rb": {
+        "InjectDependency": 1
+      },
+      "lib/sandi/jev.rb": {
+        "CommandQueryMix": 1,
+        "InjectDependency": 1,
+        "OneJob": 1
+      },
+      "lib/sandi/judge.rb": {
+        "CommandQueryMix": 1,
+        "FlagParameter": 1,
+        "HiddenStructure": 1,
+        "OneJob": 3
+      },
+      "lib/sandi/offenses.rb": {
+        "InjectDependency": 1
+      },
+      "lib/sandi/open_router.rb": {
+        "CommandQueryMix": 1
+      },
+      "lib/sandi/places.rb": {
+        "ExplicitInterface": 1
+      },
+      "lib/sandi/ratchet.rb": {
+        "CommandQueryMix": 1,
+        "FlagParameter": 1,
+        "OneJob": 2,
+        "OneResponsibility": 1
+      },
+      "lib/sandi/repair.rb": {
+        "CommandQueryMix": 1,
+        "OneJob": 2
+      },
+      "lib/sandi/rewriter.rb": {
+        "CommandQueryMix": 1,
+        "FeatureEnvy": 1,
+        "FlagParameter": 1,
+        "HiddenStructure": 1,
+        "InjectDependency": 1
+      },
+      "lib/sandi/rubocop.rb": {
+        "CommandQueryMix": 1
+      },
+      "lib/sandi/rules.rb": {
+        "HiddenStructure": 1
+      },
+      "lib/sandi/rules/argument_order.rb": {
+        "Demeter": 1,
+        "FeatureEnvy": 1
+      },
+      "lib/sandi/rules/explicit_defaults.rb": {
+        "ConceptName": 1,
+        "InjectDependency": 1
+      },
+      "lib/sandi/rules/hide_instance_variables.rb": {
+        "CommandQueryMix": 1,
+        "InjectDependency": 2,
+        "OneJob": 1
+      },
+      "lib/sandi/rules/no_private_test_calls.rb": {
+        "InjectDependency": 1
+      },
+      "lib/sandi/rules/shallow_hierarchy.rb": {
+        "InjectDependency": 3
+      },
+      "lib/sandi/subclasses.rb": {
+        "InjectDependency": 1
+      },
+      "lib/sandi/tally.rb": {
+        "HiddenStructure": 1
+      },
+      "lib/sandi/tests.rb": {
+        "InjectDependency": 3,
+        "OneJob": 2
+      },
+      "test/autocorrect_helper.rb": {
+        "ModuleCoupling": 1,
+        "OneJob": 1
+      },
+      "test/autocorrect_setup_test.rb": {
+        "InjectDependency": 1
+      },
+      "test/class_guidelines_test.rb": {
+        "CommandQueryMix": 1,
+        "ConceptName": 1,
+        "OneJob": 2
+      },
+      "test/cli_test.rb": {
+        "ConceptName": 1
+      },
+      "test/comment_places_test.rb": {
+        "CommandQueryMix": 1,
+        "ModuleCoupling": 1,
+        "OneJob": 2
+      },
+      "test/fake_jev.rb": {
+        "OneJob": 1
+      },
+      "test/fake_server.rb": {
+        "FlagParameter": 1,
+        "HiddenStructure": 1,
+        "InjectDependency": 2,
+        "OneJob": 1
+      },
+      "test/guidelines_test.rb": {
+        "CommandQueryMix": 1,
+        "ConceptName": 3,
+        "FlagParameter": 1,
+        "ModuleCoupling": 1,
+        "OneJob": 10
+      },
+      "test/method_guidelines_test.rb": {
+        "CommandQueryMix": 1,
+        "Demeter": 1,
+        "ModuleCoupling": 1,
+        "OneJob": 4
+      },
+      "test/module_guidelines_test.rb": {
+        "ConceptName": 1,
+        "ModuleCoupling": 1,
+        "OneJob": 2
+      },
+      "test/more_rules_test.rb": {
+        "OneJob": 1
+      },
+      "test/rules_test.rb": {
+        "OneJob": 2
+      },
+      "test/test_guidelines_test.rb": {
+        "ModuleCoupling": 1,
+        "OneJob": 2
+      },
+      "test/test_helper.rb": {
+        "InjectDependency": 3,
+        "NullCheck": 2,
+        "OneJob": 2
+      }
+    }
   }
 }
