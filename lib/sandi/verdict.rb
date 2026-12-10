@@ -6,13 +6,17 @@ module Sandi
     def initialize(changes) = @changes = changes
 
     def failed? = worse.any?
-    def worse = @changes.select(&:worse?)
-    def improved = @changes.select(&:improved?)
+    def worse = changes.select(&:worse?)
+    def improved = changes.select(&:improved?)
 
     def lines = improved.map { |change| "improved: #{change}" } + worse.map { |change| "worse: #{change}" }
 
     def closing
       failed? ? "FAILED: a count rose above the baseline, which only shrinks" : "ok: no count rose above the baseline"
     end
+
+    private
+
+    attr_reader :changes
   end
 end

@@ -3,40 +3,42 @@
 require_relative "verdict"
 
 module Sandi
-  # The counts held against a baseline that only shrinks. Says where things stand, then lets the baseline follow or not.
+  # Compares current counts against a committed baseline.
   class Ratchet
-    def initialize(counters, baseline, out)
-      @counters, @baseline, @out = counters, baseline, out
+    def initialize(counters:, baseline:)
+      @counters, @baseline = counters, baseline
+      @counters.each(&:prepare)
     end
 
-    # The exit status: 0 when no count rose above the baseline, 1 when one did.
-    def check
-      verdict = compare
-      @out.puts(verdict.closing)
-      verdict.failed? ? 1 : 0
-    end
-
-    # Writes what is counted now as the baseline, unless that would raise a count and nobody said it may.
-    def update(allow_increase:)
-      verdict = compare
-      return refuse if verdict.failed? && !allow_increase
-      @baseline.write(@counters)
-      @out.puts("baseline written")
-      0
-    end
+    def verdict = @verdict ||= build_verdict
+    def summaries = counters.map(&:summary)
+    def write_baseline = baseline.write(counters)
 
     private
 
-    def compare
-      @out.puts(@counters.map(&:summary))
-      Verdict.new(changes).tap { |verdict| @out.puts(verdict.lines) }
+    attr_reader :counters, :baseline
+
+    def build_verdict = Verdict.new(changes)
+    def changes = counters.flat_map { |counter| counter.tally.changes_from(baseline.tally(counter.name)) }
+  end
+
+  # Prints the ratchet comparison report to an output stream.
+  class Reporter
+    REFUSAL = "not written: that would raise the baseline. Fix what is marked worse, or add --allow-increase."
+
+    def initialize(out:) = @out = out
+
+    def print_changes(ratchet:, verdict:)
+      out.puts(ratchet.summaries)
+      out.puts(verdict.lines)
     end
 
-    def changes = @counters.flat_map { |counter| counter.tally.changes_from(@baseline.tally(counter.name)) }
+    def print_closing(verdict) = out.puts(verdict.closing)
+    def report_saved = out.puts("baseline written")
+    def print_refusal = out.puts(REFUSAL)
 
-    def refuse
-      @out.puts("not written: that would raise the baseline. Fix what is marked worse, or add --allow-increase.")
-      1
-    end
+    private
+
+    attr_reader :out
   end
 end

@@ -13,17 +13,19 @@ module Sandi
     def tally(name) = Tally.from_h(recorded.dig(name, "counts") || {})
 
     def write(counters)
-      File.write(@path, "#{JSON.pretty_generate(counters.to_h { |counter| [counter.name, section(counter)] })}\n")
+      File.write(path, "#{JSON.pretty_generate(counters.to_h { |counter| [counter.name, section(counter)] })}\n")
     rescue SystemCallError => error
       raise Error, "sandi could not write the baseline: #{error.message}"
     end
 
     private
 
+    attr_reader :path
+
     def recorded
-      File.exist?(@path) ? JSON.parse(File.read(@path)) : {}
+      File.exist?(path) ? JSON.parse(File.read(path)) : {}
     rescue JSON::ParserError => error
-      raise Error, "#{@path} is not valid JSON: #{error.message}"
+      raise Error, "#{path} is not valid JSON: #{error.message}"
     end
 
     # The counter says how it counted, so a reader of the file knows what the numbers are.

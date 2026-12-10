@@ -10,13 +10,14 @@ module Sandi
     LIMIT = 1
     SHEBANG = /\A#!.*\bruby\b/
 
-    def initialize(paths, root:)
-      @paths, @root = paths, root
+    def initialize(paths, root:, tally_class: Tally)
+      @paths, @root, @tally_class = paths, root, tally_class
     end
 
     def name = "rule 4"
+    def prepare = nil
     def description = "distinct constants a script calls methods on outside any def, read with Prism; limit #{LIMIT}"
-    def tally = @tally ||= Tally.new(over_the_limit.to_h { |path, count| [[path, "Constants"], count] })
+    def tally = @tally ||= build_tally
     def summary = "entry points over #{LIMIT} constant (rule 4): #{listing}"
 
     # What is wrong with a script that builds too many objects, as a line for each: none for any other file.
@@ -27,11 +28,15 @@ module Sandi
 
     private
 
+    attr_reader :paths, :root, :tally_class
+
+    def build_tally = tally_class.new(over_the_limit.to_h { |path, count| [[path, "Constants"], count] })
+
     # Only the entry points over the limit, as {path => constants}: within it there is nothing to ratchet.
     def over_the_limit = @over_the_limit ||= constants.select { |_path, count| count > LIMIT }
 
-    def constants = executables.to_h { |path| [path, Callees.of(File.join(@root, path)).size] }
-    def executables = @paths.select { |path| File.open(File.join(@root, path), &:gets).to_s.match?(SHEBANG) }
+    def constants = executables.to_h { |path| [path, Callees.of(File.join(root, path)).size] }
+    def executables = paths.select { |path| File.open(File.join(root, path), &:gets).to_s.match?(SHEBANG) }
 
     def listing
       return "none" if over_the_limit.empty?

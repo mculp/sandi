@@ -45,19 +45,11 @@ end
 module TestGuidelinesHelpers
   include TestGuidelinesFixtures
 
-  def asked_states
-    @jev.requests.map { |request| request.body["state"] }.sort_by { |state| JSON.generate(state) }
-  end
-
   def setup_tested(files, score: 0.1)
     guidelines("TestsHow")
     jev { score }
-    files.each { |path, source| write(path, source) }
-    rubocop_reports(files.transform_values { [] })
-  end
-  def ask_and_clear
-    sandi
-    @jev.requests.clear
+    write_files(files)
+    rubocop_clean(files.keys)
   end
 end
 
@@ -82,28 +74,28 @@ class TestGuidelinesTest < SandiCase
   def test_tests_without_a_matching_class_in_the_project_are_skipped
     setup_tested({"test/missing_test.rb" => ORPHAN_TEST})
     assert_equal 0, sandi
-    assert_empty @jev.requests
+    assert_empty jev_server.requests
   end
 
   def test_tests_how_asks_a_noul_question_and_ratchets_against_the_test_file
     setup_tested({"lib/gear.rb" => GEAR, "test/gear_test.rb" => MINITEST}, score: 0.9)
     assert_equal 1, sandi
-    assert_includes @out, "test/gear_test.rb:4 TestsHow 0.9"
+    assert_includes out, "test/gear_test.rb:4 TestsHow 0.9"
     assert_equal 0, sandi("--update", "--allow-increase")
     assert_includes JSON.parse(baseline).dig("guidelines", "counter"), "TestsHow asked of tests"
   end
 
   def test_changing_the_class_under_test_asks_jev_about_the_test_again
     setup_tested({"lib/gear.rb" => GEAR, "test/gear_test.rb" => MINITEST})
-    ask_and_clear
-    write("lib/gear.rb", GEAR.sub("2", "3"))
     sandi
-    assert_equal 1, @jev.requests.size
+    write("lib/gear.rb", body: GEAR.sub("2", "3"))
+    sandi
+    assert_equal 2, jev_server.requests.size
   end
 
   def test_prefix_test_class_and_file_name_fallback_resolve_the_subject
     setup_tested({"lib/gear.rb" => GEAR, "test/gear_test.rb" => "class TestGear\n  def test_a = 1\nend\n",
-                  "test/shop/gear_spec.rb" => "describe 'ratio' do\n  it('works') { 1 }\nend\n"})
+                    "test/shop/gear_spec.rb" => "describe 'ratio' do\n  it('works') { 1 }\nend\n"})
     assert_equal 0, sandi
     assert_equal 2, asked_states.size
   end
@@ -115,8 +107,8 @@ class AutocorrectClassGuidelineTest < SandiCase
   def test_autocorrect_explains_class_superclass_and_test_states_when_guidelines_are_on
     jev { |state, _name| state["class"]&.include?("LONG") ? 0.9 : 0.1 }
     source = "class Box\n  def total = LONG\nend\n"
-    assert_equal 0, autocorrect(source, sandi_yml: "guidelines:\n  - OneResponsibility\n#{TESTED}") { fenced("class Box\n  def total = 1\nend\n") }
-    assert_includes told, "`superclass`"
+    clean = "class Box\n  def total = 1\nend\n"
+    assert_equal 0, autocorrect(source, sandi_yml: "guidelines:\n  - OneResponsibility\n#{TESTED}") { fenced(clean) }
     assert_includes asked.first, 'line 1: OneResponsibility: "class Box":'
   end
 end

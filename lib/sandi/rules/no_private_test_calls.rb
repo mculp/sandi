@@ -18,17 +18,21 @@ module Sandi
           "tests; test public incoming messages and outgoing commands instead."
       end
 
-      def self.findings_in(sources)
-        sources.select { |source| source.file.match?(Tests::TEST_FILE) }.flat_map { |source| new(source).findings }
+      def self.findings_in(sources, builder: method(:new))
+        sources.select { |source| source.file.match?(Tests::TEST_FILE) }.flat_map { |source| builder.call(source).findings }
       end
 
-      def initialize(source) = @source = source
+      def initialize(source, finding_class: Rule::Finding)
+        @source, @finding_class = source, finding_class
+      end
 
       def findings
-        @source.nodes.select { |node| private_access?(node) }.map { |node| finding(node) }
+        source.nodes.select { |node| private_access?(node) }.map { |node| finding(node) }
       end
 
       private
+
+      attr_reader :source, :finding_class
 
       def private_access?(node)
         return false unless node.type == :call_node
@@ -43,7 +47,7 @@ module Sandi
 
       def finding(node)
         message = "calls #{node.name} in a test; test the public interface instead of private internals"
-        Rule::Finding.new(@source.file, node.location.start_line, self.class.rule_name, message)
+        finding_class.new(source.file, node.location.start_line, self.class.rule_name, message)
       end
     end
   end

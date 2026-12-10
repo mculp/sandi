@@ -16,63 +16,60 @@ module Sandi
 
       def self.findings_in(sources) = sources.flat_map { |source| findings(source) }
 
-      def self.findings(source)
-        new(source.file).tap { |visitor| visitor.visit(source.root) }.findings
+      def self.findings(source, builder: method(:new))
+        visitor = builder.call(source.file)
+        visitor.visit(source.root)
+        visitor.findings
       end
 
       attr_reader :findings
 
-      def initialize(file)
-        super()
-        @file, @scopes, @findings = file, [], []
+      def initialize(file, finding_class: Rule::Finding)
+        @file, @finding_class, @scopes, @findings = file, finding_class, [], []
       end
 
-      def visit_def_node(node) = in_scope(node.name) { super }
-      def visit_class_node(_node) = in_scope(nil) { super }
-      def visit_module_node(_node) = in_scope(nil) { super }
-      def visit_singleton_class_node(_node) = in_scope(nil) { super }
+      def visit_def_node(node) = in_scope(node.name) { visit_child_nodes(node) }
+      def visit_class_node(node) = in_scope(nil) { visit_child_nodes(node) }
+      def visit_module_node(node) = in_scope(nil) { visit_child_nodes(node) }
+      def visit_singleton_class_node(node) = in_scope(nil) { visit_child_nodes(node) }
 
       def visit_call_node(node)
-        return super unless node.block.is_a?(Prism::BlockNode) && scoped_block?(node)
+        return visit_child_nodes(node) unless node.block.is_a?(Prism::BlockNode) && scoped_block?(node)
         visit(node.receiver)
         visit(node.arguments)
         in_scope(defined_name(node)) { visit(node.block) }
       end
 
       def visit_instance_variable_read_node(node) = record(node)
-
-      def visit_instance_variable_operator_write_node(node)
-        record(node)
-        super
-      end
-
-      def visit_instance_variable_or_write_node(node)
-        record(node)
-        super
-      end
-
-      def visit_instance_variable_and_write_node(node)
-        record(node)
-        super
-      end
+      def visit_instance_variable_operator_write_node(node) = visit_compound_write(node)
+      def visit_instance_variable_or_write_node(node) = visit_compound_write(node)
+      def visit_instance_variable_and_write_node(node) = visit_compound_write(node)
 
       private
 
-      def in_scope(name)
-        @scopes.push(name)
-        yield
-      ensure
-        @scopes.pop
+      attr_reader :file, :finding_class, :scopes
+
+      def visit_compound_write(node)
+        record(node)
+        visit_child_nodes(node)
       end
 
-      def record(node)
-        return if allowed?(node.name)
+      def in_scope(name)
+        scopes.push(name)
+        yield
+      ensure
+        scopes.pop
+      end
+
+      def record(node) = (findings << build_finding(node) unless allowed?(node.name))
+
+      def build_finding(node)
         message = "reads #{node.name} directly instead of through an accessor method"
-        @findings << Rule::Finding.new(@file, node.location.start_line, self.class.rule_name, message)
+        finding_class.new(file, node.location.start_line, self.class.rule_name, message)
       end
 
       def allowed?(ivar)
-        current = @scopes.last
+        current = scopes.last
         return false unless current
         current == :initialize || current.to_s.delete_suffix("?") == ivar.to_s.delete_prefix("@")
       end

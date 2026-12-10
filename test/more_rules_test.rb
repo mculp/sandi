@@ -63,28 +63,23 @@ end
 
 module MoreRulesHelpers
   include MoreRulesFixtures
-
-  def check_files(rule, files)
-    write(".sandi.yml", "rules:\n  - #{rule}\n")
-    files.each { |path, source| write(path, source) }
-    rubocop_reports(files.transform_values { [] })
-    sandi(key: nil)
-  end
 end
 
 class ExplicitDefaultsRuleTest < SandiCase
   include MoreRulesHelpers
 
   def test_or_defaults_on_hash_keys_count_for_explicit_defaults
-    assert_equal 1, check_files("ExplicitDefaults", "lib/gear.rb" => OR_DEFAULTS)
-    assert_includes @out, "rules: 2 (ExplicitDefaults 2) in 1 of 1 files"
-    assert_includes @out, "  lib/gear.rb:3 ExplicitDefaults"
-    assert_includes @out, "  lib/gear.rb:4 ExplicitDefaults"
+    setup_rule_files(rule: "ExplicitDefaults", files: {"lib/gear.rb" => OR_DEFAULTS})
+    assert_equal 1, sandi(key: nil)
+    assert_includes out, "rules: 2 (ExplicitDefaults 2) in 1 of 1 files"
+    assert_includes out, "  lib/gear.rb:3 ExplicitDefaults"
+    assert_includes out, "  lib/gear.rb:4 ExplicitDefaults"
   end
 
   def test_fetch_integer_indexing_and_or_write_memoization_are_allowed
-    assert_equal 0, check_files("ExplicitDefaults", "lib/gear.rb" => FETCH_DEFAULTS)
-    assert_includes @out, "rules: 0 () in 0 of 1 files"
+    setup_rule_files(rule: "ExplicitDefaults", files: {"lib/gear.rb" => FETCH_DEFAULTS})
+    assert_equal 0, sandi(key: nil)
+    assert_includes out, "rules: 0 () in 0 of 1 files"
   end
 end
 
@@ -92,19 +87,21 @@ class ShallowHierarchyRuleTest < SandiCase
   include MoreRulesHelpers
 
   def test_one_level_of_project_inheritance_and_external_superclasses_are_allowed
-    assert_equal 0, check_files("ShallowHierarchy", "lib/bikes.rb" => SHALLOW)
-    assert_includes @out, "rules: 0 () in 0 of 1 files"
+    setup_rule_files(rule: "ShallowHierarchy", files: {"lib/bikes.rb" => SHALLOW})
+    assert_equal 0, sandi(key: nil)
+    assert_includes out, "rules: 0 () in 0 of 1 files"
   end
 
   def test_two_or_more_levels_of_project_inheritance_count_across_files
-    assert_equal 1, check_files("ShallowHierarchy", "lib/bikes.rb" => SHALLOW, "lib/recumbent.rb" => DEEP)
-    assert_includes @out, "rules: 1 (ShallowHierarchy 1) in 1 of 2 files"
-    assert_includes @out, "  lib/recumbent.rb:2 ShallowHierarchy"
+    setup_rule_files(rule: "ShallowHierarchy", files: {"lib/bikes.rb" => SHALLOW, "lib/recumbent.rb" => DEEP})
+    assert_equal 1, sandi(key: nil)
+    assert_includes out, "rules: 1 (ShallowHierarchy 1) in 1 of 2 files"
+    assert_includes out, "  lib/recumbent.rb:2 ShallowHierarchy"
   end
 
   def test_cyclic_inheritance_does_not_loop_forever
-    cycle = "class A < B; end\nclass B < A; end\n"
-    assert_equal 0, check_files("ShallowHierarchy", "lib/cycle.rb" => cycle)
+    setup_rule_files(rule: "ShallowHierarchy", files: {"lib/cycle.rb" => "class A < B; end\nclass B < A; end\n"})
+    assert_equal 0, sandi(key: nil)
   end
 end
 
@@ -112,15 +109,16 @@ class NoPrivateTestCallsRuleTest < SandiCase
   include MoreRulesHelpers
 
   def test_send_and_instance_variable_reflection_in_test_files_count
-    assert_equal 1, check_files("NoPrivateTestCalls", "test/gear_test.rb" => PRIVATE_TEST)
-    assert_includes @out, "rules: 4 (NoPrivateTestCalls 4) in 1 of 1 files"
-    assert_includes @out, "  test/gear_test.rb:3 NoPrivateTestCalls"
+    setup_rule_files(rule: "NoPrivateTestCalls", files: {"test/gear_test.rb" => PRIVATE_TEST})
+    assert_equal 1, sandi(key: nil)
+    assert_includes out, "rules: 4 (NoPrivateTestCalls 4) in 1 of 1 files"
+    assert_includes out, "  test/gear_test.rb:3 NoPrivateTestCalls"
   end
 
   def test_public_send_non_literal_send_and_non_test_files_are_allowed
-    files = {"test/gear_test.rb" => PUBLIC_TEST, "lib/gear.rb" => "def call(x) = x.send(:go)\n"}
-    assert_equal 0, check_files("NoPrivateTestCalls", files)
-    assert_includes @out, "rules: 0 () in 0 of 2 files"
+    setup_rule_files(rule: "NoPrivateTestCalls", files: {"test/gear_test.rb" => PUBLIC_TEST, "lib/gear.rb" => "def call(x) = x.send(:go)\n"})
+    assert_equal 0, sandi(key: nil)
+    assert_includes out, "rules: 0 () in 0 of 2 files"
   end
 end
 
